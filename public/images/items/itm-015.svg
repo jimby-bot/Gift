@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Scissors">
+  <rect width="512" height="512" fill="#f8fafc"/>
+  <ellipse cx="256" cy="446" rx="130" ry="14" fill="#e2e8f0"/>
+  <path d="M262 280 356 92l26 14-96 182z" fill="#cbd5e1"/>
+  <path d="M270 292 176 104l-26 14 96 180z" fill="#e2e8f0"/>
+  <path d="M262 296l-42 44" stroke="#1e293b" stroke-width="24" stroke-linecap="round"/>
+  <path d="M270 300l42 44" stroke="#1e293b" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="196" cy="382" r="46" fill="none" stroke="#1e293b" stroke-width="24"/>
+  <circle cx="336" cy="382" r="46" fill="none" stroke="#1e293b" stroke-width="24"/>
+  <circle cx="266" cy="290" r="15" fill="#64748b"/>
+</svg>

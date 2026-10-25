@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Box of colored chalk">
+  <rect width="512" height="512" fill="#f8fafc"/>
+  <ellipse cx="256" cy="440" rx="150" ry="18" fill="#e2e8f0"/>
+  <rect x="166" y="150" width="44" height="180" rx="10" fill="#ef4444" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="222" y="132" width="44" height="198" rx="10" fill="#f59e0b" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="278" y="156" width="44" height="174" rx="10" fill="#22c55e" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="334" y="140" width="44" height="190" rx="10" fill="#3b82f6" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="132" y="296" width="280" height="26" rx="10" fill="#cbd5e1"/>
+  <rect x="132" y="310" width="280" height="118" rx="12" fill="#f1f5f9"/>
+  <rect x="192" y="344" width="160" height="48" rx="8" fill="#ffffff"/>
+</svg>

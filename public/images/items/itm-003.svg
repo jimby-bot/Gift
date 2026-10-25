@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Black ballpen">
+  <rect width="512" height="512" fill="#f8fafc"/>
+  <ellipse cx="256" cy="440" rx="120" ry="16" fill="#e2e8f0"/>
+  <rect x="230" y="86" width="52" height="96" rx="14" fill="#111827"/>
+  <rect x="276" y="98" width="13" height="66" rx="6" fill="#94a3b8"/>
+  <rect x="234" y="176" width="44" height="150" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="3"/>
+  <rect x="234" y="176" width="44" height="16" fill="#111827"/>
+  <rect x="234" y="320" width="44" height="48" fill="#d1d5db"/>
+  <path d="M234 368h44l-15 52h-14z" fill="#9ca3af"/>
+  <path d="M249 420h14l-5 20h-4z" fill="#4b5563"/>
+</svg>

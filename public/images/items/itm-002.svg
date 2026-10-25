@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Ream of letter-size bond paper">
+  <rect width="512" height="512" fill="#f8fafc"/>
+  <ellipse cx="256" cy="428" rx="152" ry="20" fill="#e2e8f0"/>
+  <rect x="182" y="96" width="150" height="110" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="146" y="132" width="220" height="272" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+  <rect x="146" y="132" width="220" height="30" rx="12" fill="#f1f5f9"/>
+  <rect x="146" y="212" width="220" height="56" fill="#f59e0b"/>
+  <rect x="176" y="228" width="160" height="10" rx="5" fill="#fde68a"/>
+  <rect x="176" y="248" width="110" height="10" rx="5" fill="#fde68a"/>
+  <rect x="170" y="320" width="172" height="8" rx="4" fill="#e2e8f0"/>
+  <rect x="170" y="344" width="172" height="8" rx="4" fill="#e2e8f0"/>
+  <rect x="170" y="368" width="172" height="8" rx="4" fill="#e2e8f0"/>
+</svg>

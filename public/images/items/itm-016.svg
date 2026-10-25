@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Roll of transparent tape">
+  <rect width="512" height="512" fill="#f8fafc"/>
+  <ellipse cx="256" cy="430" rx="140" ry="18" fill="#e2e8f0"/>
+  <path d="M368 196l100-30 10 42-102 32z" fill="#bae6fd"/>
+  <circle cx="256" cy="262" r="140" fill="#e0f2fe" stroke="#bae6fd" stroke-width="10"/>
+  <circle cx="256" cy="262" r="54" fill="#f8fafc" stroke="#cbd5e1" stroke-width="10"/>
+  <path d="M186 182q52-42 122-30" fill="none" stroke="#f0f9ff" stroke-width="16" stroke-linecap="round"/>
+</svg>
