@@ -29,22 +29,64 @@ const Title = ({ children }) => (
   </div>
 )
 
+const SPEED = 45 // CHANGE: milliseconds per character (bigger = slower)
+
+// A pencil writes the letter. Tapping the letter shows all of it
+function WrittenLetter({ onNext }) {
+  const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`]
+  const total = lines.join('').length
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [n, setN] = useState(calm ? total : 0)
+  const card = useRef(null), pencil = useRef(null)
+  const done = n >= total
+
+  React.useEffect(() => {
+    if (done) return
+    const t = setTimeout(() => setN((v) => v + 1), n === 0 ? 1000 : SPEED) // pencil appears first
+    return () => clearTimeout(t)
+  }, [n, done])
+
+  React.useEffect(() => { // keep the pencil in view on small phones
+    const box = card.current, tip = pencil.current
+    if (box && tip && tip.offsetTop > box.scrollTop + box.clientHeight - 48) box.scrollTop = tip.offsetTop - box.clientHeight + 48
+  }, [n])
+
+  let start = 0
+  return (
+    <>
+      <section ref={card} onClick={() => setN(total)} className="unfold lift letter relative">
+        {lines.map((line, i) => {
+          const from = start
+          start += line.length
+          const shown = Math.max(0, Math.min(line.length, n - from))
+          const here = !done && n >= from && n < start
+          return (
+            <p key={i} className="whitespace-pre-line">
+              {line.slice(0, shown)}
+              {here && (
+                <span ref={pencil} className="pencil" aria-hidden="true">
+                  <svg viewBox="0 0 40 40">
+                    <path d="M2 38l4-12L30 2l8 8-24 24z" fill="#F783AC" stroke="#8F1745" strokeWidth="1.5" />
+                    <path d="M2 38l4-12 8 8z" fill="#FFE0C2" /><path d="M2 38l1.5-5 3.5 3.5z" fill="#4A0E2E" />
+                    <path d="M26 6l8 8 4-4-8-8z" fill="#FFD6E4" stroke="#8F1745" strokeWidth="1.5" />
+                  </svg>
+                </span>)}
+              <span className="invisible">{line.slice(shown)}</span>
+            </p>)
+        })}
+      </section>
+      {/* CHANGE: button text after the letter */}
+      <button onClick={onNext} className={`gloss min-h-[3rem] shrink-0 rounded-full px-8 text-white transition-opacity duration-700 ${done ? '' : 'invisible opacity-0'}`}>Continue</button>
+    </>
+  )
+}
+
 // Envelope she taps to open. Letter text is in content.js
 function LoveLetter({ onNext }) {
   const [state, setState] = useState('closed')
   const openIt = () => { if (state !== 'closed') return; setState('opening'); setTimeout(() => setState('open'), 1300) }
 
-  if (state === 'open') return (
-    <>
-    <section className="unfold lift letter">
-      <p>Dear {c.herName},</p>
-      {c.letter.map((l) => <p key={l}>{l}</p>)}
-      <p>{c.signOff}<br />{c.yourName}</p>
-    </section>
-    {/* CHANGE: button text after the letter */}
-    <button onClick={onNext} className="gloss min-h-[3rem] shrink-0 rounded-full px-8 text-white">Continue</button>
-    </>
-  )
+  if (state === 'open') return <WrittenLetter onNext={onNext} />
   return (
     <section className="text-center">
       <button onClick={openIt} aria-label="Open the love letter" className={`envelope ${state}`}>

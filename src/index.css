@@ -55,3 +55,7 @@ body { background-image: radial-gradient(circle at 50% 20%, #FFF5F8, #FFD6E4); b
 @keyframes leave { to { opacity: 0; transform: scale(1.06) } }
 .bloom { animation-duration: 1.8s; }
 @media (prefers-reduced-motion: reduce) { .loop-l, .loop-r, .tails, .knot, .band { transition: none } .leaving { animation: none } }
+/* writing pencil */
+.pencil { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: baseline; }
+.pencil svg { position: absolute; left: 0; bottom: 0; width: 1.8rem; height: 1.8rem; animation: write .35s ease-in-out infinite alternate; transform-origin: 0 100%; }
+@keyframes write { to { transform: translate(2px,-2px) rotate(9deg) } }
