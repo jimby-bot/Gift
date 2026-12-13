@@ -111,7 +111,6 @@ function App() {
     <main className="pop screen space-y-12 !pb-28">
       <header className="flex flex-col items-center gap-4 text-center">
         <Bouquet />
-        <h1 className="text-3xl font-semibold leading-snug">For you, {c.herName} ♥</h1>
       </header>
       <section><Title>Our story</Title>
         <ol className="space-y-3 text-center">
@@ -139,7 +138,6 @@ function App() {
 
   const letterScreen = (
     <main className="screen one flex flex-col items-center justify-center gap-4 text-center">
-      <h1 className="shrink-0 text-2xl font-semibold">For you, {c.herName} ♥</h1>
       <LoveLetter onNext={() => { setOpen(true); window.scrollTo(0, 0) }} />
     </main>
   )
