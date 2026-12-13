@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import c from './content'
 import GiftBox from './GiftBox'
 import FlowerBouquet from './FlowerBouquet'
+import { createWritingSound } from './writingSound'
 import './index.css'
 
 const Tulip = ({ className = 'w-10', color = '#F06595' }) => (
@@ -29,10 +30,10 @@ const Title = ({ children }) => (
   </div>
 )
 
-const SPEED = 45 // CHANGE: milliseconds per character (bigger = slower)
+const CPS = 30 // CHANGE: letters written per second (bigger = faster, 20 = slow, 40 = fast)
 
 // A pencil writes the letter. Tapping the letter shows all of it
-function WrittenLetter({ onNext }) {
+function WrittenLetter({ onNext, sound }) {
   const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`]
   const total = lines.join('').length
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -40,11 +41,26 @@ function WrittenLetter({ onNext }) {
   const card = useRef(null), pencil = useRef(null)
   const done = n >= total
 
+  // Steady, smooth writing: speed follows the clock, so it never stutters
   React.useEffect(() => {
     if (done) return
-    const t = setTimeout(() => setN((v) => v + 1), n === 0 ? 1000 : SPEED) // pencil appears first
-    return () => clearTimeout(t)
-  }, [n, done])
+    const text = lines.join('')
+    const begin = performance.now() + 900 // pencil appears first
+    let last = 0, raf
+    const frame = (now) => {
+      const next = Math.min(total, Math.max(0, Math.floor(((now - begin) / 1000) * CPS)))
+      if (next > last) {
+        last = next
+        sound.current?.stroke(text[next - 1])
+        setN(next)
+      }
+      if (next < total) raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [done])
+
+  React.useEffect(() => { if (done) sound.current?.stop() }, [done])
 
   React.useEffect(() => { // keep the pencil in view on small phones
     const box = card.current, tip = pencil.current
@@ -84,9 +100,17 @@ function WrittenLetter({ onNext }) {
 // Envelope she taps to open. Letter text is in content.js
 function LoveLetter({ onNext }) {
   const [state, setState] = useState('closed')
-  const openIt = () => { if (state !== 'closed') return; setState('opening'); setTimeout(() => setState('open'), 1300) }
+  const sound = useRef(null)
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const openIt = () => {
+    if (state !== 'closed') return
+    if (!sound.current && !calm) sound.current = createWritingSound() // made on her tap so the browser allows sound
+    sound.current?.resume()
+    setState('opening'); setTimeout(() => setState('open'), 1300)
+  }
+  React.useEffect(() => () => sound.current?.close(), [])
 
-  if (state === 'open') return <WrittenLetter onNext={onNext} />
+  if (state === 'open') return <WrittenLetter onNext={onNext} sound={sound} />
   return (
     <section className="text-center">
       <button onClick={openIt} aria-label="Open the love letter" className={`envelope ${state}`}>
