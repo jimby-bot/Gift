@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Long brown envelope">
-  <rect width="512" height="512" fill="#f8fafc"/>
-  <ellipse cx="256" cy="398" rx="168" ry="16" fill="#e2e8f0"/>
-  <rect x="88" y="176" width="336" height="192" rx="12" fill="#c98f4f"/>
-  <path d="M88 188a12 12 0 0 1 12-12h312a12 12 0 0 1 12 12v6L256 306z" fill="#b4763a"/>
-  <path d="M100 182l156 118 156-118" fill="none" stroke="#9a5f2c" stroke-width="6"/>
-  <rect x="182" y="326" width="148" height="12" rx="6" fill="#b4763a"/>
-</svg>
