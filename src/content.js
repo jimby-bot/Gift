@@ -52,6 +52,43 @@ export default {
   // Real-life surprise at the end. CHANGE or set to '' to hide
   lastSurprise: 'Now look up from your screen. I have one more thing for you.',
 
+  // Challenge before the box opens (catch the box, find the key, enter the date, fake-out)
+  // Set on: false to skip it. CHANGE the date and any wording you like
+  challenge: {
+    on: true,
+    date: { month: 9, day: 16, year: 25 }, // CHANGE: your special date (year = last 2 digits)
+    dodges: 4, // how many times the box runs away before it gets tired
+
+    runTitle: 'A little gift is hiding from you.',
+    runHint: 'Catch the box before it runs away, love!',
+    dodgeLines: ['Ha! Too slow, love.', 'The box is shy. Try again!', 'Whoops, it ran away!', 'So close! It is fast.'],
+    dodgeHint: 'Try again, love.',
+    tiredTitle: 'The box is out of breath.',
+    tiredHint: 'Quick, catch it now, love!',
+    caughtTitle: 'Gotcha! Caught you, box.',
+    caughtHint: 'Now it is locked up tight. Find the tiny key.',
+
+    keyTitle: 'Oops, love... this box is locked.',
+    keyHint: 'Somewhere here is a tiny golden key. Can you find it?',
+    heartLines: ['Aww, just a heart. But I love it.', 'Not the key. Keep going, love.', 'That heart is yours, by the way.', 'Cute, but still no key.', 'So many hearts, and every one is yours.', 'Warmer... or maybe not. Try another.'],
+    keyExtraHint: 'Psst... it is small, golden, and hiding near the bottom right.',
+    foundTitle: 'You found it, love!',
+    foundHint: 'Click. The padlock pops right off.',
+
+    codeTitle: 'One more lock, love.',
+    codeHint: 'Enter the day that changed everything: month, day, year.',
+    wrongLines: ['Hmm... do you not remember our day? I am hurt. (Just kidding.)', 'Aww, so close. Or maybe not. Try again, love.', 'The lock is giggling at you. One more try.'],
+    dateHint: 'Psst... it is in September.', // CHANGE with your date
+    unlockButton: 'Open the lock',
+    hintButton: 'Give me a hint',
+
+    fakeOpening: 'Click... it is opening!',
+    fakeEmpty: '...nothing here.',
+    fakeEmptyHint: 'Wait. Did I forget your gift?',
+    fakeBack: 'Just kidding, love!',
+    fakeBackHint: 'Tap the box once more. This time, for real.',
+  },
+
   // Optional music: put song.mp3 in public/
   song: '/song.mp3',
 }

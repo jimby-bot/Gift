@@ -6,7 +6,7 @@ const Grad = ({ id, a, b, c }) => (
 )
 const loop = 'M120 74C92 22 38 24 46 56c6 24 48 24 74 18z'
 
-export default function GiftBox() {
+export default function GiftBox({ lock = false }) {
   return (
     <svg viewBox="0 0 240 240" className="w-full overflow-visible" aria-hidden="true">
       <defs>
@@ -19,6 +19,12 @@ export default function GiftBox() {
       <rect x="38" y="104" width="164" height="112" rx="8" fill="url(#box)" />
       <rect x="38" y="104" width="164" height="16" fill="#7A1F45" opacity=".25" />
       <rect className="band" x="106" y="104" width="28" height="112" fill="url(#satin)" />
+      {lock && (
+        <g className="padlock">
+          <path d="M106 146v-10a14 14 0 0128 0v10" fill="none" stroke="#854F0B" strokeWidth="5" />
+          <rect x="100" y="144" width="40" height="34" rx="5" fill="#FAC775" stroke="#854F0B" strokeWidth="2" />
+          <circle cx="120" cy="158" r="4.5" fill="#854F0B" /><rect x="118.5" y="160" width="3" height="10" fill="#854F0B" />
+        </g>)}
       <g className="lid">
         <rect x="26" y="74" width="188" height="36" rx="7" fill="url(#lid)" />
         <rect x="30" y="76" width="180" height="3" rx="1.5" fill="#fff" opacity=".45" />

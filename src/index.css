@@ -59,3 +59,15 @@ body { background-image: radial-gradient(circle at 50% 20%, #FFF5F8, #FFD6E4); b
 .pencil { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: baseline; }
 .pencil svg { position: absolute; left: 0; bottom: 0; width: 1.8rem; height: 1.8rem; animation: write .35s ease-in-out infinite alternate; transform-origin: 0 100%; }
 @keyframes write { to { transform: translate(2px,-2px) rotate(9deg) } }
+
+/* challenge before the box opens */
+.runner { transition: left .28s ease-out, top .28s ease-out; }
+.runner.tired svg { animation: pant .7s ease-in-out infinite; }
+@keyframes pant { 50% { transform: translateY(3px) scale(1.06, .94) } }
+.shaking { animation: shake .45s; }
+@keyframes shake { 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-6px) } 80% { transform: translateX(6px) } }
+.padlock { transition: opacity .4s, transform .4s; transform-box: fill-box; transform-origin: center; }
+.unlocked .padlock { opacity: 0; transform: translateY(16px); }
+.crack .lid { transform: translateY(-10px) rotate(7deg); transition-duration: .5s; }
+.slam .lid { transform: none; transition-duration: .12s; transition-timing-function: ease-in; }
+@media (prefers-reduced-motion: reduce) { .runner, .padlock, .shaking, .runner.tired svg, .crack .lid, .slam .lid { transition: none; animation: none } }

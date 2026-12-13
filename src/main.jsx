@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import c from './content'
 import GiftBox from './GiftBox'
 import FlowerBouquet from './FlowerBouquet'
+import Challenge from './Challenge'
 import { createWritingSound } from './writingSound'
 import './index.css'
 
@@ -150,6 +151,7 @@ function App() {
   const [playing, setPlaying] = useState(false)
   const [noSong, setNoSong] = useState(false)
   const [bloom, setBloom] = useState(false)
+  const [unlocked, setUnlocked] = useState(!c.challenge?.on) // challenge first, then the box
   const [step, setStep] = useState('flowers') // flowers -> letter -> rest
   const audio = useRef(null)
 
@@ -214,7 +216,7 @@ function App() {
       <svg width="0" height="0" className="absolute"><radialGradient id="shine" cx=".3" cy=".25" r=".9">
         <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5c0028" stopOpacity=".35" />
       </radialGradient></svg>
-      {open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
+      {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
       {bloom && !noSong && (
         <button onClick={() => (playing ? audio.current.pause() : play())} aria-label={playing ? 'Pause music' : 'Play music'}
           className="gloss fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 h-12 w-12 rounded-full text-white">
