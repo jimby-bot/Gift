@@ -9,6 +9,18 @@ export default {
   introTitle: 'I made something just for you',
   introHint: 'Tap the box to open it',
 
+  // Typewriter intro: it types itself right after the box opens, before the bouquet
+  // CHANGE: the words. Each line in quotes is one line. The first line is written bigger
+  hello: {
+    lines: [
+      'Hi love,',
+      'I made this as a gift for you.',
+      'A little surprise, just because you deserve every sweet thing in this world.',
+      'I hope it makes you smile. ♥',
+    ],
+    button: 'Continue',
+  },
+
   // Photos: put 1.jpg to 10.jpg in public/photos/
   // CHANGE the captions. Keep one line per photo: delete lines you don't need
   photos: [
@@ -125,8 +137,10 @@ export default {
   },
 
   // Music: put your .mp3 files in public/
-  // song1 is the main song (it also plays for the Dear letter)
+  // song0 plays for the typewriter intro and the whole bouquet
+  // song1 takes over for the first letter (the Dear letter) and is the main song after it
   // Each story letter has its own song in the timeline above
+  introSong: '/song0.mp3',
   song: '/song1.mp3',
   reasonsSong: '/song4.mp3',   // "Why I love you" screen
   memoriesSong: '/song5.mp3',  // "Our memories" screen

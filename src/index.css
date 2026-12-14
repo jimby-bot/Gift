@@ -87,3 +87,9 @@ body { background-image: radial-gradient(circle at 50% 20%, #FFF5F8, #FFD6E4); b
 @media (prefers-reduced-motion: reduce) { .fold { animation: none } }
 /* story letters are the same size as the "Dear" letter */
 .story-letter { height: calc(100vh - 9.5rem); height: calc(100dvh - 9.5rem); }
+/* typewriter intro: text centered on the screen, with a blinking cursor */
+.screen.one.hello { padding-top: max(4.5rem, env(safe-area-inset-top)); }
+.type-caret { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: baseline; }
+.type-caret::after { content: ''; position: absolute; left: 1px; bottom: -.1em; width: 2px; height: 1.05em; background: #C2255C; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .type-caret::after { animation: none } }

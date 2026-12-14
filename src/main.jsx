@@ -5,6 +5,7 @@ import GiftBox from './GiftBox'
 import FlowerBouquet from './FlowerBouquet'
 import Challenge from './Challenge'
 import { createWritingSound } from './writingSound'
+import { createTypewriterSound } from './typewriterSound'
 import { useSaved } from './progress'
 import './index.css'
 
@@ -91,6 +92,74 @@ function Writing({ lines, sound, className, onDone }) {
           </p>)
       })}
     </section>
+  )
+}
+
+const TYPE_MS = 60 // CHANGE: milliseconds per letter in the intro (bigger = slower, 45 = fast, 80 = slow)
+
+// The intro: types itself in the middle of the screen with typewriter sound. Tapping the text shows all of it
+function Typewriter({ lines, button, sound, onNext }) {
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const chars = lines.map((l) => Array.from(l))
+  const all = chars.flat()
+  const total = all.length
+  const starts = []
+  chars.reduce((from, line) => { starts.push(from); return from + line.length }, 0)
+  const [n, setN] = useState(calm ? total : 0)
+  const done = n >= total
+
+  // The sound is made on the box tap. After a refresh it is made here and wakes up on her first tap
+  React.useEffect(() => {
+    if (calm) return
+    if (!sound.current) sound.current = createTypewriterSound()
+    const wake = () => sound.current?.resume()
+    window.addEventListener('click', wake, { once: true })
+    return () => {
+      window.removeEventListener('click', wake)
+      const s = sound.current
+      sound.current = null
+      setTimeout(() => s?.close(), 2000) // let the little bell finish
+    }
+  }, [])
+
+  // One letter at a time, with a small pause after commas, full stops and new lines
+  React.useEffect(() => {
+    if (done) return
+    const lineStart = n > 0 && starts.includes(n)
+    if (lineStart) sound.current?.newline()
+    const prev = all[n - 1]
+    const wait = n === 0 ? 1100
+      : lineStart ? 900
+      : /[.!?♥]/.test(prev) ? 420
+      : /[,;:]/.test(prev) ? 240
+      : TYPE_MS * (0.65 + Math.random() * 0.7)
+    const t = setTimeout(() => { sound.current?.key(all[n]); setN(n + 1) }, wait)
+    return () => clearTimeout(t)
+  }, [n])
+
+  React.useEffect(() => { if (done) sound.current?.ding() }, [done])
+
+  return (
+    <main onClick={() => setN(total)} className="pop screen one hello relative flex flex-col items-center justify-center text-center">
+      <h1 className="sr-only">{lines.join(' ')}</h1>
+      <div aria-hidden="true" className="w-full max-w-xs space-y-4">
+        {lines.map((line, i) => {
+          const from = starts[i]
+          const len = chars[i].length
+          const shown = Math.max(0, Math.min(len, n - from))
+          const here = n >= from && (n < from + len || (done && i === lines.length - 1))
+          return (
+            <p key={i} className={i === 0 ? 'mb-6 text-4xl font-semibold text-[#C2255C]' : 'text-xl leading-relaxed'}>
+              {chars[i].slice(0, shown).join('')}
+              {here && <span className="type-caret" />}
+              <span className="invisible">{chars[i].slice(shown).join('')}</span>
+            </p>)
+        })}
+      </div>
+      <div className="absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center">
+        <button onClick={onNext} className={`gloss min-h-[3rem] rounded-full px-8 text-white transition-opacity duration-700 ${done ? '' : 'invisible opacity-0'}`}>{button}</button>
+      </div>
+    </main>
   )
 }
 
@@ -213,9 +282,10 @@ function App() {
   const [noSong, setNoSong] = useState(false)
   const [bloom, setBloom] = useSaved('bloom', false)
   const [unlocked, setUnlocked] = useSaved('unlocked', !c.challenge?.on) // challenge first, then the box
-  const [step, setStep] = useSaved('step', 'flowers') // flowers -> letter -> rest
+  const [step, setStep] = useSaved('step', 'intro') // intro -> flowers -> letter -> rest
   const [part, setPart] = useSaved('part', 0) // 0 story, 1 reasons, 2 memories
   const audio = useRef(null)
+  const typeSound = useRef(null)
 
   const play = () => audio.current.play().catch(() => setPlaying(false))
   // One music player: a letter swaps in its own song, folding it brings song1 back
@@ -236,9 +306,11 @@ function App() {
     loadSong(c.song)
     if (wasPlaying) play()
   }
-  // A letter song that is missing falls back to song1
+  // A letter song that is missing falls back to song1, and a missing song1 falls back to song0
   const songError = () => {
-    if (audio.current.getAttribute('src') === c.song) setNoSong(true)
+    const now = audio.current.getAttribute('src')
+    if (now === c.introSong) setNoSong(true)
+    else if (now === c.song) openSong(c.introSong)
     else openSong(c.song)
   }
 
@@ -247,6 +319,7 @@ function App() {
     if (!bloom) return
     const own = [c.song, c.reasonsSong, c.memoriesSong][part]
     if (open && own) loadSong(own) // refreshed on a screen: cue that screen's song
+    else if (!open && step === 'letter') loadSong(c.song) // refreshed on the first letter: cue song1
     const resume = (e) => { if (!e.target.closest('[data-music]')) play() }
     window.addEventListener('click', resume, { once: true })
     return () => window.removeEventListener('click', resume)
@@ -256,7 +329,10 @@ function App() {
   const openBox = () => {
     if (opening) return
     setOpening(true)
-    play()
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!typeSound.current && !calm) typeSound.current = createTypewriterSound() // made on her tap so the browser allows sound
+    typeSound.current?.resume()
+    play() // song0
     setTimeout(() => setBloom(true), 2600) // untie, lift the lid, then the bouquet
   }
 
@@ -312,15 +388,17 @@ function App() {
   // Back to the previous page (not into the locked challenge)
   const previous = !unlocked || !bloom ? null
     : open ? () => { if (part > 0) goTo(part - 1); else { setOpen(false); window.scrollTo(0, 0) } }
-    : step === 'letter' ? () => setStep('flowers')
+    : step === 'letter' ? () => { setStep('flowers'); openSong(c.introSong) }
     : null
+
+  const hello = <Typewriter {...c.hello} sound={typeSound} onNext={() => setStep('flowers')} />
 
   const flowers = (
     <main className="screen one flex flex-col items-center justify-center gap-4 text-center">
       <div className="bloom w-[min(100%,52dvh)]"><FlowerBouquet /></div>
       {/* CHANGE: bouquet message and button text */}
       <h2 className="text-3xl font-semibold">These are for you</h2>
-      <button onClick={() => { setStep('letter') }} className="gloss min-h-[3rem] rounded-full px-8 text-white">See your surprise</button>
+      <button onClick={() => { setStep('letter'); openSong(c.song) }} className="gloss min-h-[3rem] rounded-full px-8 text-white">See your surprise</button>
     </main>
   )
 
@@ -332,11 +410,11 @@ function App() {
 
   return (
     <>
-      <audio ref={audio} src={c.song} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={songError} />
+      <audio ref={audio} src={c.introSong} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={songError} />
       <svg width="0" height="0" className="absolute"><radialGradient id="shine" cx=".3" cy=".25" r=".9">
         <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5c0028" stopOpacity=".35" />
       </radialGradient></svg>
-      {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
+      {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'intro' ? hello : step === 'letter' ? letterScreen : flowers}
       {previous && (
         <button onClick={previous} className="lift fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-10 h-12 rounded-full bg-white px-5">
           Back
