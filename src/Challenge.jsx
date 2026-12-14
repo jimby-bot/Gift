@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import c from './content'
 import GiftBox from './GiftBox'
+import { useSaved } from './progress'
 
 // All texts and the secret date are in content.js (challenge block)
 const t = c.challenge
@@ -33,9 +34,9 @@ const RANGES = { month: [1, 12], day: [1, 31], year: [0, 99] }
 const LABELS = { month: 'Month', day: 'Day', year: 'Year' }
 
 export default function Challenge({ onReady }) {
-  const [step, setStep] = useState('run') // run -> key -> code -> fake
-  const [title, setTitle] = useState(t.runTitle)
-  const [hint, setHint] = useState(t.runHint)
+  const [step, setStep] = useSaved('challenge', 'run') // run -> key -> code -> fake
+  const [title, setTitle] = useState(step === 'key' ? t.keyTitle : step === 'code' ? t.codeTitle : t.runTitle)
+  const [hint, setHint] = useState(step === 'key' ? t.keyHint : step === 'code' ? t.codeHint : t.runHint)
   const [pos, setPos] = useState({ left: 50, top: 50 })
   const [tired, setTired] = useState(false)
   const [seen, setSeen] = useState({})
@@ -55,6 +56,9 @@ export default function Challenge({ onReady }) {
   const later = (fn, ms) => { timers.current.push(setTimeout(fn, ms)) }
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const say = (a, b) => { if (a !== undefined) setTitle(a); if (b !== undefined) setHint(b) }
+
+  // Refreshed during the fake-out: go straight to the real box
+  useEffect(() => { if (step === 'fake') onReady() }, [])
 
   // 1) The box runs away a few times, then gets tired
   const dodge = () => {

@@ -36,6 +36,9 @@ export default {
         "But then there was a time, it was on our NSTP class practicing for RAATI. He was walking papunta sa assigned bench ng class namin. Malayo pa siya non at maraming tao talaga, but not to sound cringe, everything went slowmo. Like for reall, tinitigan ko siya, buti nalang hindi niya napansin.",
         "Pero nung time na yon alam ko na I have a litte crush on him, parang crush at first sight. Kasi wala naman akong pake talaga sa kanya non, since man hater at very complicated immature hooman pa ko dati.",
         "Sabi ko 1 day crush ko lang to, wala kong time sa lalaki ngayon. Pero umabot ng weeks, so para maka move on nag confess ako, and he rejected me not once but twice, bro-",
+        "Pero ito naman ang side ko:",
+        "Sa totoo lang, alam ko na matagal na na gusto mo ako, hindi ko lang pinapahalata sayo. At totoo, I'm not interested sayo non. Alam mo naman na kung bakit.",
+        "Plus pala, may bf ka pa non. Gagawin mo pa akong rebound after breakup niyo, HAHAHAHAA.",
       ],
     },
     {

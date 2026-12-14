@@ -5,6 +5,7 @@ import GiftBox from './GiftBox'
 import FlowerBouquet from './FlowerBouquet'
 import Challenge from './Challenge'
 import { createWritingSound } from './writingSound'
+import { useSaved } from './progress'
 import './index.css'
 
 const Tulip = ({ className = 'w-10', color = '#F06595' }) => (
@@ -204,16 +205,24 @@ function Reason({ text, n }) {
 }
 
 function App() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useSaved('page', false)
   const [opening, setOpening] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [noSong, setNoSong] = useState(false)
-  const [bloom, setBloom] = useState(false)
-  const [unlocked, setUnlocked] = useState(!c.challenge?.on) // challenge first, then the box
-  const [step, setStep] = useState('flowers') // flowers -> letter -> rest
+  const [bloom, setBloom] = useSaved('bloom', false)
+  const [unlocked, setUnlocked] = useSaved('unlocked', !c.challenge?.on) // challenge first, then the box
+  const [step, setStep] = useSaved('step', 'flowers') // flowers -> letter -> rest
   const audio = useRef(null)
 
   const play = () => audio.current.play().catch(() => setPlaying(false))
+  // After a refresh, browsers block autoplay, so the music comes back on her first tap
+  React.useEffect(() => {
+    if (!bloom) return
+    const resume = (e) => { if (!e.target.closest('[data-music]')) play() }
+    window.addEventListener('click', resume, { once: true })
+    return () => window.removeEventListener('click', resume)
+  }, [])
+
   // One tap: music starts, the lid lifts, then the page opens
   const openBox = () => {
     if (opening) return
@@ -281,7 +290,7 @@ function App() {
       </radialGradient></svg>
       {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
       {bloom && !noSong && (
-        <button onClick={() => (playing ? audio.current.pause() : play())} aria-label={playing ? 'Pause music' : 'Play music'}
+        <button data-music onClick={() => (playing ? audio.current.pause() : play())} aria-label={playing ? 'Pause music' : 'Play music'}
           className="gloss fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 h-12 w-12 rounded-full text-white">
           {playing ? '❚❚' : '▶'}
         </button>
