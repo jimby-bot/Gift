@@ -25,22 +25,22 @@ export default {
   // Photos: put 1.jpg to 16.jpg in public/photos/
   // CHANGE the captions. Keep one line per photo: delete lines you don't need
   photos: [
-    { src: '/photos/1.jpg', caption: 'The smile I never get tired of' },
-    { src: '/photos/2.jpg', caption: 'One of my favorite days with you' },
-    { src: '/photos/3.jpg', caption: 'Us, just being us' },
+    { src: '/photos/1.jpg', caption: 'In denial pa ako nung una, sabi ko wala lang to. 🙈 Pero sa bawat ngiti mo, unti-unti na pala akong nahuhulog sayo. Kaya sige na, aamin na ako: ikaw na. 🤍' },
+    { src: '/photos/2.jpg', caption: 'First MyDay natin, at ayan, nalaman na nila na may tayo. 🙈 Ang tagal nating kinilig nang patago, pero ngayon proud na akong ipakita na tayo na talaga. Love you. 🤍' },
+    { src: '/photos/3.jpg', caption: 'First photobooth natin, at grabe, ang ganda mo. 📸naka Ilang shots pa tayo dito hahaha. One of my favorite memories to, kasi tayo to. I love you. 🤍' },
     { src: '/photos/4.jpg', caption: 'I love this moment' },
-    { src: '/photos/5.jpg', caption: 'You, being beautiful' },
-    { src: '/photos/6.jpg', caption: 'Our little adventure' },
-    { src: '/photos/7.jpg', caption: 'A memory I will keep' },
-    { src: '/photos/8.jpg', caption: 'My favorite person' },
-    { src: '/photos/9.jpg', caption: 'Still my favorite view' },
+    { src: '/photos/5.jpg', caption: 'Ang cute natin dito, pero sa totoo, ikaw talaga ang nagdala. 🙈 Ang ganda mo, kaya pala hanggang ngayon kinikilig pa rin ako pag tinitingnan ko tayo. nyahahahah' },
+    { src: '/photos/6.jpg', caption: 'First time ko dito, ang saya. Ang ganda mo, ako naman... present. 😂' },
+    { src: '/photos/7.jpg', caption: 'Random pic lang daw, pero may kasamang lambing. 🤭 Tayo yung tipong magkukulitan muna bago makakuha ng matinong shot. Walang matino, pero ang saya' },
+    { src: '/photos/8.jpg', caption: 'First time ko sa Omart. Verdict: masarap, lalo na pag ikaw ang kasalo. 🍜' },
+    { src: '/photos/9.jpg', caption: 'Random pic na naman. Hindi tayo ready, pero yung camera, ready mang-expose. 😂' },
     { src: '/photos/10.jpg', caption: 'More of these with you' },
-    { src: '/photos/11.jpg', caption: 'My happy place is next to you' },
+    { src: '/photos/11.jpg', caption: 'Kain sa labas nanaman 🍽️ Ang sarap ng food, promise, pero ikaw pa rin ang mas gusto ko. Huwag lang akong papiliin pag gutom na gutom ako. 😂' },
     { src: '/photos/12.jpg', caption: 'That laugh of yours' },
     { src: '/photos/13.jpg', caption: 'A day worth remembering' },
     { src: '/photos/14.jpg', caption: 'You and me, always' },
     { src: '/photos/15.jpg', caption: 'I still smile at this one' },
-    { src: '/photos/16.jpg', caption: 'Many more memories to make' },
+    { src: '/photos/16.jpg', caption: 'Parehas tayong may award! 🏅 Ang hirap ng college, pero kinaya kasi magkasama tayo. Thank you sa help mo, ha. Kalahati yata ng certificate ko, sayo dapat. 😂' },
   ],
 
   // Our story: each one shows as a letter. CHANGE: date, title and paragraphs
@@ -103,7 +103,7 @@ export default {
   signOff: 'Always yours,',
 
   // Real-life surprise at the end. CHANGE or set to '' to hide
-  lastSurprise: 'Now look up from your screen. I have one more thing for you.',
+  lastSurprise: 'More memories, more kain, more tayo. Bawal magsawa, wala pa tayo sa exciting part. 😆 Iloveyousomuch!',
 
   // Challenge before the box opens (catch the box, find the key, enter the date, fake-out)
   // Set on: false to skip it. CHANGE the date and any wording you like
