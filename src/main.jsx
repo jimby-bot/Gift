@@ -277,13 +277,32 @@ function Reveal({ children }) {
   return <div ref={ref}><div className={`reveal ${seen ? 'in' : ''}`}>{children}</div></div>
 }
 
+// A polaroid on a string: swings in and develops into colour when scrolled to.
+// It only resets after leaving the screen completely, so it never turns pale while she is looking.
+function Hanging({ children }) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(false)
+  React.useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.3) setSeen(true)
+      else if (!e.isIntersecting) setSeen(false)
+    }, { threshold: [0, 0.3] })
+    watch.observe(ref.current)
+    return () => watch.disconnect()
+  }, [])
+  return <div ref={ref} className={`hang ${seen ? 'in' : ''}`}><div className="swing">{children}</div></div>
+}
+
 function Photo({ src, caption }) {
   const [missing, setMissing] = useState(false)
   return (
     <figure className="rounded-xl bg-white p-3 lift">
       {missing
         ? <div className="aspect-square grid place-items-center rounded-lg bg-pink-100 text-xs text-[#7A1F45] break-all p-2 text-center">Add {src}</div>
-        : <img src={src} alt={caption} loading="lazy" decoding="async" onError={() => setMissing(true)} className="aspect-square w-full rounded-lg object-cover" />}
+        : <div className="relative">
+            <img src={src} alt={caption} loading="lazy" decoding="async" onError={() => setMissing(true)} className="aspect-square w-full rounded-lg object-cover" />
+            <span className="develop" aria-hidden="true" />
+          </div>}
       <figcaption className="font-hand text-2xl leading-tight text-center text-[#7A1F45] mt-2">{caption}</figcaption>
     </figure>
   )
@@ -403,7 +422,7 @@ function App() {
       </>}
       {part === 2 && <>
       <section><Title>Our memories</Title>
-        <div className="space-y-6">{c.photos.map((p) => <Reveal key={p.src}><Photo {...p} /></Reveal>)}</div>
+        <div className="-mx-5 overflow-x-clip px-5 space-y-6">{c.photos.map((p) => <Hanging key={p.src}><Photo {...p} /></Hanging>)}</div>
       </section>
       {c.lastSurprise && <Reveal><div className="flex flex-col items-center gap-4 text-center"><Bouquet /><p className="text-xl">{c.lastSurprise}</p></div></Reveal>}
       </>}
