@@ -2,7 +2,7 @@
 //  EDIT ALL YOUR TEXT IN THIS FILE ONLY
 // ============================================
 export default {
-  herName: 'My Love',        // CHANGE: her name or nickname
+  herName: 'Love',        // CHANGE: her name or nickname
   yourName: 'Jimboy',        // CHANGE: your name
 
   // First screen

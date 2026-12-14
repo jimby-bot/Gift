@@ -7,7 +7,7 @@ import { useSaved } from './progress'
 const css = `
 .rj-note { min-height: 10.5rem; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: .9rem 1rem .9rem 2.6rem; border-radius: .6rem; color: #6B2840; opacity: 0;
   background-color: #F8E4DC; background-image: linear-gradient(90deg, transparent 1.9rem, rgba(214,100,135,.4) 1.9rem, rgba(214,100,135,.4) calc(1.9rem + 1px), transparent calc(1.9rem + 1px)); box-shadow: 0 12px 24px -12px rgba(122,31,69,.45); }
-.rj-jar { display: block; width: 100%; max-width: 16rem; margin: 0 auto; }
+.rj-jar { display: block; width: 100%; max-width: 18rem; margin: 0 auto; }
 .rj-lid { transition: transform .5s cubic-bezier(.3,1.4,.5,1); transform-origin: 200px 60px; }
 .rj-open .rj-lid { transform: translate(82px,-18px) rotate(28deg); }
 .rj-fly { opacity: 0; }
