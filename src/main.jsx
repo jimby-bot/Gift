@@ -37,62 +37,70 @@ const Title = ({ children, compact }) => (
 const CPS = 30 // CHANGE: letters written per second (bigger = faster, 20 = slow, 40 = fast)
 
 // A pencil writes the lines with sound. Tapping the letter shows all of it
+// Smooth on phones: all the words are laid out once (hidden), then each letter is just switched on.
+// No React re-render and no text re-flow per letter.
 function Writing({ lines, sound, className, onDone }) {
-  const text = lines.map((l) => l.text).join('')
-  const total = text.length
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [n, setN] = useState(calm ? total : 0)
+  const [done, setDone] = useState(calm)
   const card = useRef(null), pencil = useRef(null)
-  const done = n >= total
+  const written = useRef(0) // letters already switched on
 
-  // Steady, smooth writing: speed follows the clock, so it never stutters
-  React.useEffect(() => {
-    if (done) return
-    const begin = performance.now() + 900 // pencil appears first
-    let last = 0, raf
+  const key = lines.map((l) => l.text).join('\u0000')
+  const body = React.useMemo(() => lines.map((line, i) => (
+    <p key={i} className={`whitespace-pre-line ${line.style || ''}`}>
+      {Array.from(line.text).map((ch, j) => <span key={j} className="ch">{ch}</span>)}
+    </p>
+  )), [key])
+
+  React.useLayoutEffect(() => {
+    const box = card.current
+    const chars = box.querySelectorAll('.ch')
+    const total = chars.length
+    const show = (to) => { while (written.current < to) chars[written.current++].style.visibility = 'visible' }
+    if (done) { show(total); return }
+
+    let target = 0
+    const movePencil = () => {
+      const tip = pencil.current, i = written.current
+      const el = chars[Math.max(0, i - 1)]
+      if (!tip || !el) return
+      const x = el.offsetLeft + (i ? el.offsetWidth : 0), y = el.offsetTop + el.offsetHeight * 0.76
+      tip.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      const want = y - box.clientHeight + 48 // keep the pencil in view on small phones
+      if (want > box.scrollTop && want > target) { target = want + 24; box.scrollTo({ top: target, behavior: 'smooth' }) }
+    }
+    movePencil()
+
+    const begin = performance.now() + 900 - (written.current / CPS) * 1000 // pencil appears first
+    let raf
     const frame = (now) => {
-      const next = Math.min(total, Math.max(0, Math.floor(((now - begin) / 1000) * CPS)))
-      if (next > last) {
-        last = next
-        sound.current?.stroke(text[next - 1])
-        setN(next)
+      const next = Math.min(total, Math.floor(((now - begin) / 1000) * CPS))
+      if (next > written.current) {
+        show(next)
+        sound.current?.stroke(chars[next - 1].textContent)
+        movePencil()
       }
       if (next < total) raf = requestAnimationFrame(frame)
+      else setDone(true)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [done])
+  }, [done, key])
 
   React.useEffect(() => { if (done) { sound.current?.stop(); onDone?.() } }, [done])
   React.useEffect(() => () => sound.current?.stop(), []) // letter folded or closed before it finished: silence the pencil
 
-  React.useEffect(() => { // keep the pencil in view on small phones
-    const box = card.current, tip = pencil.current
-    if (box && tip && tip.offsetTop > box.scrollTop + box.clientHeight - 48) box.scrollTop = tip.offsetTop - box.clientHeight + 48
-  }, [n])
-
-  let start = 0
   return (
-    <section ref={card} onClick={() => setN(total)} className={`lift letter relative ${className}`}>
-      {lines.map((line, i) => {
-        const from = start
-        start += line.text.length
-        const shown = Math.max(0, Math.min(line.text.length, n - from))
-        const here = !done && n >= from && n < start
-        return (
-          <p key={i} className={`whitespace-pre-line ${line.style || ''}`}>
-            {line.text.slice(0, shown)}
-            {here && (
-                <span ref={pencil} className="pencil" aria-hidden="true">
-                  <svg viewBox="0 0 40 40">
-                    <path d="M2 38l4-12L30 2l8 8-24 24z" fill="#F783AC" stroke="#8F1745" strokeWidth="1.5" />
-                    <path d="M2 38l4-12 8 8z" fill="#FFE0C2" /><path d="M2 38l1.5-5 3.5 3.5z" fill="#4A0E2E" />
-                    <path d="M26 6l8 8 4-4-8-8z" fill="#FFD6E4" stroke="#8F1745" strokeWidth="1.5" />
-                  </svg>
-                </span>)}
-            <span className="invisible">{line.text.slice(shown)}</span>
-          </p>)
-      })}
+    <section ref={card} onClick={() => setDone(true)} className={`lift letter relative ${className}`}>
+      {body}
+      {!done && (
+        <span ref={pencil} className="pencil" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <path d="M2 38l4-12L30 2l8 8-24 24z" fill="#F783AC" stroke="#8F1745" strokeWidth="1.5" />
+            <path d="M2 38l4-12 8 8z" fill="#FFE0C2" /><path d="M2 38l1.5-5 3.5 3.5z" fill="#4A0E2E" />
+            <path d="M26 6l8 8 4-4-8-8z" fill="#FFD6E4" stroke="#8F1745" strokeWidth="1.5" />
+          </svg>
+        </span>)}
     </section>
   )
 }
