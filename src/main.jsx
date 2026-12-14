@@ -18,17 +18,17 @@ const Tulip = ({ className = 'w-10', color = '#F06595' }) => (
   </svg>
 )
 
-const Bouquet = () => (
+const Bouquet = ({ small }) => (
   <div className="flex items-end justify-center gap-1">
-    <Tulip className="w-8 -rotate-12" color="#F783AC" />
-    <Tulip className="w-12" color="#D6336C" />
-    <Tulip className="w-8 rotate-12" color="#F783AC" />
+    <Tulip className={`${small ? 'w-5' : 'w-8'} -rotate-12`} color="#F783AC" />
+    <Tulip className={small ? 'w-8' : 'w-12'} color="#D6336C" />
+    <Tulip className={`${small ? 'w-5' : 'w-8'} rotate-12`} color="#F783AC" />
   </div>
 )
 
-const Title = ({ children }) => (
-  <div className="mb-6 flex flex-col items-center gap-2 text-center">
-    <Tulip className="w-6" />
+const Title = ({ children, compact }) => (
+  <div className={`${compact ? 'mb-2' : 'mb-6'} flex flex-col items-center gap-2 text-center`}>
+    {!compact && <Tulip className="w-6" />}
     <h2 className="text-2xl font-semibold">{children}</h2>
   </div>
 )
@@ -214,10 +214,10 @@ function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : []
     <div ref={box} className="scroll-mt-4">
       {state === 'closed' || state === 'opening' ? (
         <div className="text-center">
-          <button onClick={openIt} aria-label={`Open the letter: ${label}`} className={`envelope ${state}`}>
+          <button onClick={openIt} aria-label={`Open the letter: ${label}`} className={`envelope story-env ${state}`}>
             <span className="back" /><span className="paper">♥</span><span className="front" /><span className="flap" /><span className="seal">♥</span>
           </button>
-          <p className="mt-3 font-hand text-2xl">Tap to open</p>
+          <p className="mt-1 font-hand text-xl">Tap to open</p>
         </div>
       ) : (
         <div className={state === 'folding' ? 'fold' : 'unfold'}>
@@ -352,16 +352,16 @@ function App() {
   const next = (i, label) => <button onClick={() => goTo(i)} className="gloss mx-auto block min-h-[3rem] rounded-full px-8 text-white">{label}</button>
 
   const page = (
-    <main key={part} className="pop screen flex flex-col gap-8 !pb-28">
+    <main key={part} className={`pop screen flex flex-col ${part === 0 ? 'gap-3 !pt-4 !pb-[4.5rem]' : 'gap-8 !pb-28'}`}>
       <header className="flex flex-col items-center gap-4 text-center">
-        <Bouquet />
+        <Bouquet small={part === 0} />
       </header>
       {part === 0 && <>
-      <section><Title>Our story</Title>
-        <div className="space-y-8">
+      <section><Title compact>Our story</Title>
+        <div className="space-y-4">
           {c.timeline.map((t) => (
             <div key={t.date}>
-              <h3 className="mb-2 text-center text-lg font-semibold text-[#C2255C]">{t.label}</h3>
+              <h3 className="mb-1 text-center text-lg font-semibold leading-tight text-[#C2255C]">{t.label}</h3>
               <StoryLetter {...t} onOpenSong={openSong} onCloseSong={closeSong} />
             </div>
           ))}
