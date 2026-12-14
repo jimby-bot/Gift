@@ -24,19 +24,11 @@ const KEY_SPOT = 10
 const RANGES = { month: [1, 12], day: [1, 31], year: [0, 99] }
 const LABELS = { month: 'Month', day: 'Day', year: 'Year' }
 
-const Dots = ({ n }) => (
-  <div className="flex gap-2" aria-hidden="true">
-    {[0, 1, 2, 3].map((i) => (
-      <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < n ? 'bg-[#993556]' : i === n ? 'bg-[#D4537E]' : 'bg-[#7A1F45]/20'}`} />
-    ))}
-  </div>
-)
-
 export default function Challenge({ onReady }) {
   const [step, setStep] = useState('run') // run -> key -> code -> fake
   const [title, setTitle] = useState(t.runTitle)
   const [hint, setHint] = useState(t.runHint)
-  const [pos, setPos] = useState({ left: 38, top: 38 })
+  const [pos, setPos] = useState({ left: 50, top: 50 })
   const [tired, setTired] = useState(false)
   const [seen, setSeen] = useState({})
   const [found, setFound] = useState(false)
@@ -58,14 +50,14 @@ export default function Challenge({ onReady }) {
   // 1) The box runs away a few times, then gets tired
   const dodge = () => {
     count.current += 1
-    setPos({ left: Math.random() * 70, top: Math.random() * 62 })
+    setPos({ left: Math.random() * 100, top: Math.random() * 100 })
     if (count.current >= t.dodges) { setTired(true); say(t.tiredTitle, t.tiredHint) }
     else say(t.dodgeLines[(count.current - 1) % t.dodgeLines.length], t.dodgeHint)
   }
   const caught = () => {
     busy.current = true
     setTired(false)
-    setPos({ left: 38, top: 38 })
+    setPos({ left: 50, top: 50 })
     say(t.caughtTitle, t.caughtHint)
     later(() => { setStep('key'); say(t.keyTitle, t.keyHint); busy.current = false }, 1400)
   }
@@ -122,10 +114,9 @@ export default function Challenge({ onReady }) {
     later(onReady, 5600)
   }
 
-  const dotsDone = { run: 0, key: 1, code: 2, fake: 3 }[step]
   const boxClass = `${lid} ${found || step === 'code' || step === 'fake' ? 'unlocked' : ''}`
   const bigBox = (
-    <div key={shake} className={`${boxClass} ${shake ? 'shaking' : ''} w-[min(12rem,26dvh)] ${step === 'fake' ? '!w-[min(15rem,34dvh)]' : ''}`}>
+    <div key={shake} className={`${boxClass} ${shake ? 'shaking' : ''} shrink-0 ${step === 'fake' ? 'w-[min(20rem,100%,46dvh)]' : step === 'key' ? 'w-[min(17rem,100%,36dvh)]' : 'w-[min(15rem,100%,29dvh)]'}`}>
       <GiftBox lock />
     </div>
   )
@@ -137,17 +128,15 @@ export default function Challenge({ onReady }) {
   )
 
   return (
-    <main className="screen one flex flex-col items-center justify-center gap-4 text-center">
-      <Dots n={dotsDone} />
-
+    <main className="screen one challenge flex flex-col items-center justify-center gap-4 text-center">
       {step === 'run' && (
         <>
           {words}
-          <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-2xl border border-dashed border-[#D4537E]/50" style={{ touchAction: 'manipulation', maxHeight: '48dvh' }}>
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-2xl border border-dashed border-[#D4537E]/50" style={{ touchAction: 'manipulation' }}>
             <button
               aria-label="Catch the gift box"
-              className={`runner absolute w-20 ${tired ? 'tired' : ''}`}
-              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+              className={`runner absolute w-[var(--box)] ${tired ? 'tired' : ''}`}
+              style={{ '--box': 'min(9rem,38vw,22dvh)', left: `calc((100% - var(--box)) * ${pos.left / 100})`, top: `calc((100% - var(--box)) * ${pos.top / 100})` }}
               onPointerDown={(e) => { e.preventDefault(); attempt() }}
               onPointerEnter={(e) => { if (e.pointerType === 'mouse' && count.current < t.dodges && !busy.current) dodge() }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); attempt() } }}

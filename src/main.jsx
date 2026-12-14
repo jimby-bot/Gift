@@ -165,10 +165,10 @@ function App() {
   }
 
   const intro = (
-    <main className={`${opening ? 'leaving ' : ''}screen one flex flex-col items-center justify-center gap-8 text-center`}>
+    <main className={`${opening ? 'leaving ' : ''}screen one flex flex-col items-center justify-center gap-4 text-center`}>
       <Bouquet />
       <h1 className="max-w-xs text-3xl font-semibold leading-snug">{c.introTitle}</h1>
-      <button onClick={openBox} aria-label="Open the gift box" className={`w-[min(17rem,40dvh)] transition active:scale-95 ${opening ? 'opening' : 'float'}`}>
+      <button onClick={openBox} aria-label="Open the gift box" className={`w-[min(21rem,100%,41dvh)] transition active:scale-95 ${opening ? 'opening' : 'float'}`}>
         <GiftBox />
       </button>
       <p className="font-hand text-2xl">{c.introHint}</p>

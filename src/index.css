@@ -71,3 +71,5 @@ body { background-image: radial-gradient(circle at 50% 20%, #FFF5F8, #FFD6E4); b
 .crack .lid { transform: translateY(-10px) rotate(7deg); transition-duration: .5s; }
 .slam .lid { transform: none; transition-duration: .12s; transition-timing-function: ease-in; }
 @media (prefers-reduced-motion: reduce) { .runner, .padlock, .shaking, .runner.tired svg, .crack .lid, .slam .lid { transition: none; animation: none } }
+/* no music button during the challenge, so the box can use that space */
+.screen.one.challenge { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
