@@ -9,7 +9,7 @@ export default {
   introTitle: 'I made something just for you',
   introHint: 'Tap the box to open it',
 
-  // Typewriter intro: it types itself right after the box opens, before the bouquet
+  // Typewriter intro: the very first screen, before the challenge. She taps once, song0 starts and it types itself
   // CHANGE: the words. Each line in quotes is one line. The first line is written bigger
   hello: {
     lines: [
@@ -19,6 +19,7 @@ export default {
       'I hope it makes you smile. ♥',
     ],
     button: 'Continue',
+    tapHint: 'Tap to begin',
   },
 
   // Photos: put 1.jpg to 10.jpg in public/photos/
@@ -137,7 +138,7 @@ export default {
   },
 
   // Music: put your .mp3 files in public/
-  // song0 plays for the typewriter intro and the whole bouquet
+  // song0 starts when she taps the intro and plays through the challenge, the box and the bouquet
   // song1 takes over for the first letter (the Dear letter) and is the main song after it
   // Each story letter has its own song in the timeline above
   introSong: '/song0.mp3',

@@ -281,8 +281,10 @@ function App() {
   const [playing, setPlaying] = useState(false)
   const [noSong, setNoSong] = useState(false)
   const [bloom, setBloom] = useSaved('bloom', false)
+  const [welcome, setWelcome] = useSaved('welcome', false) // the typewriter intro comes first, before the challenge
+  const [began, setBegan] = useState(false)
   const [unlocked, setUnlocked] = useSaved('unlocked', !c.challenge?.on) // challenge first, then the box
-  const [step, setStep] = useSaved('step', 'intro') // intro -> flowers -> letter -> rest
+  const [step, setStep] = useSaved('step', 'flowers') // flowers -> letter -> rest
   const [part, setPart] = useSaved('part', 0) // 0 story, 1 reasons, 2 memories
   const audio = useRef(null)
   const typeSound = useRef(null)
@@ -329,10 +331,7 @@ function App() {
   const openBox = () => {
     if (opening) return
     setOpening(true)
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!typeSound.current && !calm) typeSound.current = createTypewriterSound() // made on her tap so the browser allows sound
-    typeSound.current?.resume()
-    play() // song0
+    play()
     setTimeout(() => setBloom(true), 2600) // untie, lift the lid, then the bouquet
   }
 
@@ -391,7 +390,21 @@ function App() {
     : step === 'letter' ? () => { setStep('flowers'); openSong(c.introSong) }
     : null
 
-  const hello = <Typewriter {...c.hello} sound={typeSound} onNext={() => setStep('flowers')} />
+  // First tap: song0 starts and the typewriter begins (sound is made on her tap so the browser allows it)
+  const begin = () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!typeSound.current && !calm) typeSound.current = createTypewriterSound()
+    typeSound.current?.resume()
+    play() // song0, it keeps playing until the bouquet
+    setBegan(true)
+  }
+  const tap = (
+    <main className="screen one hello flex flex-col items-center justify-center gap-6 text-center">
+      <button onClick={begin} aria-label="Begin" className="gloss float grid h-28 w-28 place-items-center rounded-full text-5xl text-white">♥</button>
+      <p className="font-hand text-2xl">{c.hello.tapHint}</p>
+    </main>
+  )
+  const hello = <Typewriter {...c.hello} sound={typeSound} onNext={() => setWelcome(true)} />
 
   // Small restart button: wipes the saved progress and starts from the very beginning. Needs two taps so it is never pressed by accident
   const [sure, setSure] = useState(false)
@@ -425,7 +438,7 @@ function App() {
       <svg width="0" height="0" className="absolute"><radialGradient id="shine" cx=".3" cy=".25" r=".9">
         <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5c0028" stopOpacity=".35" />
       </radialGradient></svg>
-      {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'intro' ? hello : step === 'letter' ? letterScreen : flowers}
+      {!welcome ? (began ? hello : tap) : !unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
       {previous && (
         <button onClick={previous} className="lift fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-10 h-12 rounded-full bg-white px-5">
           Back
