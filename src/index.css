@@ -81,3 +81,7 @@ body { background-image: radial-gradient(circle at 50% 20%, #FFF5F8, #FFD6E4); b
   84% { top: calc(100dvh - 9rem - env(safe-area-inset-bottom)); animation-timing-function: ease-in; }
 }
 @media (prefers-reduced-motion: reduce) { .drop-key { animation: none } }
+/* story letters fold back into the envelope */
+.fold { animation: fold .5s ease-in forwards; transform-origin: top; }
+@keyframes fold { to { opacity: 0; transform: scaleY(.15) } }
+@media (prefers-reduced-motion: reduce) { .fold { animation: none } }

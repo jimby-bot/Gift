@@ -99,6 +99,44 @@ function WrittenLetter({ onNext, sound }) {
 }
 
 // Envelope she taps to open. Letter text is in content.js
+// Each story starts as a sealed envelope: tap to open, then fold it back
+function StoryLetter({ label, date, title, paragraphs }) {
+  const [state, setState] = useState('closed') // closed -> opening -> open -> folding
+  const box = useRef(null)
+  const timer = useRef(null)
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+  const go = (from, during, to, ms) => {
+    if (state !== from) return
+    setState(during)
+    timer.current = setTimeout(() => {
+      setState(to)
+      if (to === 'closed') box.current?.scrollIntoView({ block: 'center' })
+    }, ms)
+  }
+
+  return (
+    <div ref={box}>
+      {state === 'closed' || state === 'opening' ? (
+        <div className="text-center">
+          <button onClick={() => go('closed', 'opening', 'open', 1300)} aria-label={`Open the letter: ${label}`} className={`envelope ${state}`}>
+            <span className="back" /><span className="paper">♥</span><span className="front" /><span className="flap" /><span className="seal">♥</span>
+          </button>
+          <p className="mt-3 font-hand text-2xl">Tap to open</p>
+        </div>
+      ) : (
+        <div className={state === 'folding' ? 'fold' : 'unfold'}>
+          <article className="letter lift">
+            <p className="text-right">{date}</p>
+            {title && <h4 className="text-center font-bold">{title}</h4>}
+            {paragraphs.map((line) => <p key={line}>{line}</p>)}
+          </article>
+          <button onClick={() => go('open', 'folding', 'closed', 500)} className="gloss mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function LoveLetter({ onNext }) {
   const [state, setState] = useState('closed')
   const sound = useRef(null)
@@ -181,9 +219,14 @@ function App() {
         <Bouquet />
       </header>
       <section><Title>Our story</Title>
-        <ol className="space-y-3 text-center">
-          {c.timeline.map((t) => <li key={t.date} className="rounded-2xl bg-white p-4 lift"><b className="text-[#C2255C]">{t.date}</b><p className="mt-1">{t.text}</p></li>)}
-        </ol>
+        <div className="space-y-8">
+          {c.timeline.map((t) => (
+            <div key={t.label}>
+              <h3 className="mb-2 text-center text-lg font-semibold text-[#C2255C]">{t.label}</h3>
+              <StoryLetter {...t} />
+            </div>
+          ))}
+        </div>
       </section>
       <section><Title>Why I love you</Title>
         <div className="grid grid-cols-2 gap-3">{c.reasons.map((r, i) => <Reason key={r} text={r} n={i + 1} />)}</div>
