@@ -33,10 +33,10 @@ const Title = ({ children }) => (
 
 const CPS = 30 // CHANGE: letters written per second (bigger = faster, 20 = slow, 40 = fast)
 
-// A pencil writes the letter. Tapping the letter shows all of it
-function WrittenLetter({ onNext, sound }) {
-  const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`]
-  const total = lines.join('').length
+// A pencil writes the lines with sound. Tapping the letter shows all of it
+function Writing({ lines, sound, className, onDone }) {
+  const text = lines.map((l) => l.text).join('')
+  const total = text.length
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const [n, setN] = useState(calm ? total : 0)
   const card = useRef(null), pencil = useRef(null)
@@ -45,7 +45,6 @@ function WrittenLetter({ onNext, sound }) {
   // Steady, smooth writing: speed follows the clock, so it never stutters
   React.useEffect(() => {
     if (done) return
-    const text = lines.join('')
     const begin = performance.now() + 900 // pencil appears first
     let last = 0, raf
     const frame = (now) => {
@@ -61,7 +60,7 @@ function WrittenLetter({ onNext, sound }) {
     return () => cancelAnimationFrame(raf)
   }, [done])
 
-  React.useEffect(() => { if (done) sound.current?.stop() }, [done])
+  React.useEffect(() => { if (done) { sound.current?.stop(); onDone?.() } }, [done])
 
   React.useEffect(() => { // keep the pencil in view on small phones
     const box = card.current, tip = pencil.current
@@ -70,17 +69,16 @@ function WrittenLetter({ onNext, sound }) {
 
   let start = 0
   return (
-    <>
-      <section ref={card} onClick={() => setN(total)} className="unfold lift letter relative">
-        {lines.map((line, i) => {
-          const from = start
-          start += line.length
-          const shown = Math.max(0, Math.min(line.length, n - from))
-          const here = !done && n >= from && n < start
-          return (
-            <p key={i} className="whitespace-pre-line">
-              {line.slice(0, shown)}
-              {here && (
+    <section ref={card} onClick={() => setN(total)} className={`lift letter relative ${className}`}>
+      {lines.map((line, i) => {
+        const from = start
+        start += line.text.length
+        const shown = Math.max(0, Math.min(line.text.length, n - from))
+        const here = !done && n >= from && n < start
+        return (
+          <p key={i} className={`whitespace-pre-line ${line.style || ''}`}>
+            {line.text.slice(0, shown)}
+            {here && (
                 <span ref={pencil} className="pencil" aria-hidden="true">
                   <svg viewBox="0 0 40 40">
                     <path d="M2 38l4-12L30 2l8 8-24 24z" fill="#F783AC" stroke="#8F1745" strokeWidth="1.5" />
@@ -88,10 +86,19 @@ function WrittenLetter({ onNext, sound }) {
                     <path d="M26 6l8 8 4-4-8-8z" fill="#FFD6E4" stroke="#8F1745" strokeWidth="1.5" />
                   </svg>
                 </span>)}
-              <span className="invisible">{line.slice(shown)}</span>
-            </p>)
-        })}
-      </section>
+            <span className="invisible">{line.text.slice(shown)}</span>
+          </p>)
+      })}
+    </section>
+  )
+}
+
+function WrittenLetter({ onNext, sound }) {
+  const [done, setDone] = useState(false)
+  const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`].map((text) => ({ text }))
+  return (
+    <>
+      <Writing lines={lines} sound={sound} className="unfold" onDone={() => setDone(true)} />
       {/* CHANGE: button text after the letter */}
       <button onClick={onNext} className={`gloss min-h-[3rem] shrink-0 rounded-full px-8 text-white transition-opacity duration-700 ${done ? '' : 'invisible opacity-0'}`}>Continue</button>
     </>
@@ -100,11 +107,28 @@ function WrittenLetter({ onNext, sound }) {
 
 // Envelope she taps to open. Letter text is in content.js
 // Each story starts as a sealed envelope: tap to open, then fold it back
-function StoryLetter({ label, date, title, paragraphs }) {
+function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : [] }) {
   const [state, setState] = useState('closed') // closed -> opening -> open -> folding
   const box = useRef(null)
   const timer = useRef(null)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
+  const sound = useRef(null)
+  React.useEffect(() => () => { clearTimeout(timer.current); sound.current?.close() }, [])
+  React.useEffect(() => { if (state === 'open') box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [state])
+  const lines = [
+    { text: date, style: 'text-right' },
+    ...(title ? [{ text: title, style: 'text-center font-bold' }] : []),
+    ...paragraphs.map((text) => ({ text })),
+  ]
+  const openIt = () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!sound.current && !calm) sound.current = createWritingSound() // made on her tap so the browser allows sound
+    sound.current?.resume()
+    go('closed', 'opening', 'open', 1300)
+  }
+  const foldIt = () => {
+    sound.current?.stop()
+    go('open', 'folding', 'closed', 500)
+  }
   const go = (from, during, to, ms) => {
     if (state !== from) return
     setState(during)
@@ -115,22 +139,18 @@ function StoryLetter({ label, date, title, paragraphs }) {
   }
 
   return (
-    <div ref={box}>
+    <div ref={box} className="scroll-mt-4">
       {state === 'closed' || state === 'opening' ? (
         <div className="text-center">
-          <button onClick={() => go('closed', 'opening', 'open', 1300)} aria-label={`Open the letter: ${label}`} className={`envelope ${state}`}>
+          <button onClick={openIt} aria-label={`Open the letter: ${label}`} className={`envelope ${state}`}>
             <span className="back" /><span className="paper">♥</span><span className="front" /><span className="flap" /><span className="seal">♥</span>
           </button>
           <p className="mt-3 font-hand text-2xl">Tap to open</p>
         </div>
       ) : (
         <div className={state === 'folding' ? 'fold' : 'unfold'}>
-          <article className="letter lift">
-            <p className="text-right">{date}</p>
-            {title && <h4 className="text-center font-bold">{title}</h4>}
-            {paragraphs.map((line) => <p key={line}>{line}</p>)}
-          </article>
-          <button onClick={() => go('open', 'folding', 'closed', 500)} className="gloss mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
+          <Writing lines={lines} sound={sound} className="story-letter" />
+          <button onClick={foldIt} className="gloss mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
         </div>
       )}
     </div>
@@ -221,7 +241,7 @@ function App() {
       <section><Title>Our story</Title>
         <div className="space-y-8">
           {c.timeline.map((t) => (
-            <div key={t.label}>
+            <div key={t.date}>
               <h3 className="mb-2 text-center text-lg font-semibold text-[#C2255C]">{t.label}</h3>
               <StoryLetter {...t} />
             </div>
