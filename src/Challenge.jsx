@@ -11,16 +11,24 @@ const Heart = ({ dim }) => (
     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#F783AC" />
   </svg>
 )
-const Key = ({ found }) => (
-  <svg viewBox="0 0 24 24" className="h-6 w-6 transition-opacity" style={{ opacity: found ? 1 : 0.45 }} aria-hidden="true">
-    <circle cx="7" cy="12" r="4" fill="none" stroke="#BA7517" strokeWidth="2" />
-    <path d="M11 12h10M18 12v4M21 12v3" stroke="#BA7517" strokeWidth="2" fill="none" strokeLinecap="round" />
+// Golden key with volume: a dark copy underneath gives thickness, gradients give the shine
+const KEY_SHAPE = 'M34 14a26 26 0 1 1 0 52a26 26 0 1 1 0-52zM34 29a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM56 33h58a7 7 0 0 1 0 14h-3v15q0 3-3 3h-8q-3 0-3-3v-8h-5v11q0 3-3 3h-8q-3 0-3-3V47H56z'
+const Key = () => (
+  <svg viewBox="0 0 128 88" className="w-full overflow-visible" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FFF3B0" /><stop offset=".3" stopColor="#FFD24A" /><stop offset=".55" stopColor="#C98A0C" /><stop offset=".75" stopColor="#FFCB3D" /><stop offset="1" stopColor="#9A6200" />
+      </linearGradient>
+    </defs>
+    {[7, 6, 5, 4, 3, 2, 1].map((d) => <path key={d} d={KEY_SHAPE} transform={`translate(0 ${d})`} fill="#7A4A00" fillRule="evenodd" />)}
+    <path d={KEY_SHAPE} fill="url(#gold)" fillRule="evenodd" stroke="#FFE88A" strokeWidth="1" />
+    <circle cx="34" cy="40" r="19" fill="none" stroke="#B57A08" strokeWidth="3" />
+    <path d="M15 34a20 20 0 0 1 24-14M61 36.5h50" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="3" strokeLinecap="round" />
   </svg>
 )
 
-// Hearts she can tap. The key hides in the last spot (bottom right)
-const SPOTS = [[8, 10], [62, 48], [20, 72], [48, 14], [78, 68], [34, 44], [70, 12], [88, 38], [12, 44], [56, 76], [86, 78], [40, 84]]
-const KEY_SPOT = 10
+// Hearts she can tap. The key hides behind a random one each time
+const SPOTS = [[5, 8], [22, 36], [38, 6], [55, 34], [72, 8], [86, 36], [7, 62], [24, 68], [41, 58], [57, 68], [73, 60], [87, 70]]
 const RANGES = { month: [1, 12], day: [1, 31], year: [0, 99] }
 const LABELS = { month: 'Month', day: 'Day', year: 'Year' }
 
@@ -32,6 +40,8 @@ export default function Challenge({ onReady }) {
   const [tired, setTired] = useState(false)
   const [seen, setSeen] = useState({})
   const [found, setFound] = useState(false)
+  const [keySpot] = useState(() => Math.floor(Math.random() * SPOTS.length))
+  const [dropped, setDropped] = useState(false)
   const [showHint, setShowHint] = useState(false)
   const [dial, setDial] = useState({ month: 1, day: 1, year: 20 })
   const [error, setError] = useState('')
@@ -67,19 +77,25 @@ export default function Challenge({ onReady }) {
     else caught()
   }
 
-  // 2) Find the tiny key among the hearts
+  // 2) Tap hearts until the key drops, then tap the key to unlock
   const tapSpot = (i) => {
-    if (step !== 'key' || found) return
+    if (step !== 'key' || found || dropped) return
     taps.current += 1
-    if (i === KEY_SPOT) {
-      setFound(true)
+    if (i === keySpot) {
+      setDropped(true)
       setShowHint(false)
-      say(t.foundTitle, t.foundHint)
-      later(() => { setStep('code'); say(t.codeTitle, t.codeHint) }, 1200)
+      say(t.dropTitle, t.dropHint)
     } else {
       setSeen((s) => ({ ...s, [i]: true }))
       say(undefined, t.heartLines[taps.current % t.heartLines.length])
     }
+  }
+
+  const pickKey = () => {
+    if (found) return
+    setFound(true)
+    say(t.foundTitle, t.foundHint)
+    later(() => { setStep('code'); say(t.codeTitle, t.codeHint) }, 1200)
   }
 
   // 3) Enter the special date
@@ -151,16 +167,21 @@ export default function Challenge({ onReady }) {
         <>
           {bigBox}
           {words}
-          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl border border-dashed border-[#D4537E]/50">
+          <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl border border-dashed border-[#D4537E]/50">
             {SPOTS.map(([x, y], i) => (
-              <button key={i} aria-label={i === KEY_SPOT ? 'Tiny key' : 'Heart'} onClick={() => tapSpot(i)}
-                className="absolute p-1" style={{ left: `${x}%`, top: `${y}%` }}>
-                {i === KEY_SPOT ? <Key found={found} /> : <Heart dim={seen[i]} />}
+              <button key={i} aria-label="Heart" onClick={() => tapSpot(i)}
+                className={`absolute p-1 ${showHint && i === keySpot ? 'wiggle' : ''}`} style={{ left: `${x}%`, top: `${y}%` }}>
+                <Heart dim={seen[i] || (dropped && i === keySpot)} />
               </button>
             ))}
           </div>
-          {taps.current >= 5 && !found && (
+          {taps.current >= 5 && !dropped && (
             <button onClick={() => { setShowHint(true); say(undefined, t.keyExtraHint) }} className="gloss min-h-[2.75rem] rounded-full px-6 text-white">{t.hintButton}</button>
+          )}
+          {dropped && !found && (
+            <button aria-label="Pick up the key" onClick={pickKey} className="drop-key fixed z-10 w-32 p-1">
+              <Key />
+            </button>
           )}
         </>
       )}
