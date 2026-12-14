@@ -83,7 +83,7 @@ export default {
   // title = what is written on the front of the card, text = the reason on the back
   reasons: [
     { title: 'Your patience', text: 'Matiyaga ka sakin, kahit minsan mahirap akong mahalin, hindi ka sumusuko.' },
-    { title: 'You never gave up', text: 'Hindi ka sumuko sakin noon, kaya ngayon ako na ang pinakamasuwerteng lalaki.' },
+    { title: 'You never gave up', text: 'Mahal na mahal kita, Kahit ang sama sama ko na sayo anjan ka pa rin.' },
     { title: 'Your caring heart', text: 'Napaka-caring mo, kaya pakiramdam ko safe ako lagi kapag kasama ka.' },
     { title: 'How you take care of me', text: 'Maalaga ka, love, kahit pagod ka ikaw pa rin ang unang nag-aasikaso sakin.' },
     { title: 'Your beauty', text: 'Ang ganda mo, love, inside and out, hindi ako nagsasawang tumitig sayo.' },
@@ -109,7 +109,7 @@ export default {
   // Set on: false to skip it. CHANGE the date and any wording you like
   challenge: {
     on: true,
-    date: { month: 9, day: 16, year: 25 }, // CHANGE: your special date (year = last 2 digits)
+    date: { month: 9, day: 17, year: 25 }, // CHANGE: your special date (year = last 2 digits)
     dodges: 4, // how many times the box runs away before it gets tired
 
     runTitle: 'A little gift is hiding from you.',
