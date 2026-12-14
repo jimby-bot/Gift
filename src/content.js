@@ -2,7 +2,7 @@
 //  EDIT ALL YOUR TEXT IN THIS FILE ONLY
 // ============================================
 export default {
-  herName: 'Love',        // CHANGE: her name or nickname
+  herName: 'My Love',        // CHANGE: her name or nickname
   yourName: 'Jimboy',        // CHANGE: your name
 
   // First screen
@@ -25,22 +25,22 @@ export default {
   // Photos: put 1.jpg to 16.jpg in public/photos/
   // CHANGE the captions. Keep one line per photo: delete lines you don't need
   photos: [
-    { src: '/photos/1.jpg', caption: 'In denial pa ako nung una, sabi ko wala lang to. 🙈 Pero sa bawat ngiti mo, unti-unti na pala akong nahuhulog sayo. Kaya sige na, aamin na ako: ikaw na. 🤍' },
-    { src: '/photos/2.jpg', caption: 'First MyDay natin, at ayan, nalaman na nila na may tayo. 🙈 Ang tagal nating kinilig nang patago, pero ngayon proud na akong ipakita na tayo na talaga. Love you. 🤍' },
-    { src: '/photos/3.jpg', caption: 'First photobooth natin, at grabe, ang ganda mo. 📸naka Ilang shots pa tayo dito hahaha. One of my favorite memories to, kasi tayo to. I love you. 🤍' },
+    { src: '/photos/1.jpg', caption: 'The smile I never get tired of' },
+    { src: '/photos/2.jpg', caption: 'One of my favorite days with you' },
+    { src: '/photos/3.jpg', caption: 'Us, just being us' },
     { src: '/photos/4.jpg', caption: 'I love this moment' },
-    { src: '/photos/5.jpg', caption: 'Ang cute natin dito, pero sa totoo, ikaw talaga ang nagdala. 🙈 Ang ganda mo, kaya pala hanggang ngayon kinikilig pa rin ako pag tinitingnan ko tayo. nyahahahah' },
-    { src: '/photos/6.jpg', caption: 'First time ko dito, ang saya. Ang ganda mo, ako naman... present. 😂' },
-    { src: '/photos/7.jpg', caption: 'Random pic lang daw, pero may kasamang lambing. 🤭 Tayo yung tipong magkukulitan muna bago makakuha ng matinong shot. Walang matino, pero ang saya' },
-    { src: '/photos/8.jpg', caption: 'First time ko sa Omart. Verdict: masarap, lalo na pag ikaw ang kasalo. 🍜' },
-    { src: '/photos/9.jpg', caption: 'Random pic na naman. Hindi tayo ready, pero yung camera, ready mang-expose. 😂' },
+    { src: '/photos/5.jpg', caption: 'You, being beautiful' },
+    { src: '/photos/6.jpg', caption: 'Our little adventure' },
+    { src: '/photos/7.jpg', caption: 'A memory I will keep' },
+    { src: '/photos/8.jpg', caption: 'My favorite person' },
+    { src: '/photos/9.jpg', caption: 'Still my favorite view' },
     { src: '/photos/10.jpg', caption: 'More of these with you' },
-    { src: '/photos/11.jpg', caption: 'Kain sa labas nanaman 🍽️ Ang sarap ng food, promise, pero ikaw pa rin ang mas gusto ko. Huwag lang akong papiliin pag gutom na gutom ako. 😂' },
+    { src: '/photos/11.jpg', caption: 'My happy place is next to you' },
     { src: '/photos/12.jpg', caption: 'That laugh of yours' },
     { src: '/photos/13.jpg', caption: 'A day worth remembering' },
     { src: '/photos/14.jpg', caption: 'You and me, always' },
     { src: '/photos/15.jpg', caption: 'I still smile at this one' },
-    { src: '/photos/16.jpg', caption: 'Parehas tayong may award! 🏅 Ang hirap ng college, pero kinaya kasi magkasama tayo. Thank you sa help mo, ha. Kalahati yata ng certificate ko, sayo dapat. 😂' },
+    { src: '/photos/16.jpg', caption: 'Many more memories to make' },
   ],
 
   // Our story: each one shows as a letter. CHANGE: date, title and paragraphs
@@ -79,14 +79,27 @@ export default {
     },
   ],
 
-  // Cards she taps to flip. CHANGE the reasons
-  // title = what is written on the front of the card, text = the reason on the back
+  // Notes inside the jar. CHANGE the reasons, add or remove as many as you like
+  // title = heading on the note, text = the reason under it
   reasons: [
-    { title: 'Your patience', text: 'Matiyaga ka sakin, kahit minsan mahirap akong mahalin, hindi ka sumusuko.' },
-    { title: 'You never gave up', text: 'Mahal na mahal kita, Kahit ang sama sama ko na sayo anjan ka pa rin.' },
-    { title: 'Your caring heart', text: 'Napaka-caring mo, kaya pakiramdam ko safe ako lagi kapag kasama ka.' },
-    { title: 'How you take care of me', text: 'Maalaga ka, love, kahit pagod ka ikaw pa rin ang unang nag-aasikaso sakin.' },
-    { title: 'Your beauty', text: 'Ang ganda mo, love, inside and out, hindi ako nagsasawang tumitig sayo.' },
+    { title: 'Your courage', text: 'Ikaw ang unang umamin, love. Ang tapang mo, at dahil doon nagsimula tayo.' },
+    { title: 'You did not give up', text: 'Dalawang beses kitang ni-reject, pero heto tayo ngayon. Buti na lang talaga.' },
+    { title: 'Your kakulitan', text: 'Yung pagpapa-attendance mo dati na kinaiinisan ko, ngayon isa na sa paborito kong kwento.' },
+    { title: 'Your surprises', text: 'Aya lang ng movie marathon, tapos may pa-inasal ka pa. Hindi ko makakalimutan yun.' },
+    { title: 'Your determination', text: 'Hindi mo kabisado ang daan, naligaw ka pa, pero tumuloy ka pa rin para makita ako.' },
+    { title: 'Your cuddles', text: 'Yung pa-free cuddle mo, love. Wala akong reklamo doon.' },
+    { title: 'Our tawanan', text: 'Ang sarap mong kasama, pati kapalpakan natin nagiging masayang kwento.' },
+    { title: 'Ordinary days', text: 'Kaya mong gawing espesyal ang isang simpleng araw.' },
+    { title: 'Your patience', text: 'Matiyaga ka sakin, kahit sa mga araw na ako mismo ang nagpapahirap.' },
+    { title: 'Your understanding', text: 'Kapag pagod, busy, o tahimik ako, iniintindi mo pa rin ako.' },
+    { title: 'Your sipag', text: 'Ang sipag mo, love, at proud na proud ako sayo.' },
+    { title: 'Your kindness', text: 'Ang bait mo, at hindi mo kailangang ipilit para makita yun.' },
+    { title: 'You stayed', text: 'Kahit nagkaaway tayo at nasaktan kita, nanatili ka. Gusto kong bumawi.' },
+    { title: 'You make me better', text: 'Hindi mo ako pinipilit magbago, pero dahil sayo gusto kong gumaling.' },
+    { title: 'How you love me', text: 'Ang pagmamahal mo ang klaseng ayokong mawala kailanman.' },
+    { title: 'Your little efforts', text: 'May mga ginagawa ka na akala mo hindi ko napapansin. Napapansin ko, love.' },
+    { title: 'More memories', text: 'Dahil sayo, lagi akong may inaabangang bagong alaala.' },
+    { title: 'Because it is you', text: 'Higit pa sa lahat ng nakasulat dito, mahal kita dahil ikaw yan.' },
   ],
 
   // CHANGE: your letter. Each line in quotes is one paragraph
@@ -103,13 +116,13 @@ export default {
   signOff: 'Always yours,',
 
   // Real-life surprise at the end. CHANGE or set to '' to hide
-  lastSurprise: 'More memories, more kain, more tayo. Bawal magsawa, wala pa tayo sa exciting part. 😆 Iloveyousomuch!',
+  lastSurprise: 'Now look up from your screen. I have one more thing for you.',
 
   // Challenge before the box opens (catch the box, find the key, enter the date, fake-out)
   // Set on: false to skip it. CHANGE the date and any wording you like
   challenge: {
     on: true,
-    date: { month: 9, day: 17, year: 25 }, // CHANGE: your special date (year = last 2 digits)
+    date: { month: 9, day: 16, year: 25 }, // CHANGE: your special date (year = last 2 digits)
     dodges: 4, // how many times the box runs away before it gets tired
 
     runTitle: 'A little gift is hiding from you.',

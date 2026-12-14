@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import c from './content'
 import GiftBox from './GiftBox'
+import ReasonJar from './ReasonJar'
 import FlowerBouquet from './FlowerBouquet'
 import Challenge from './Challenge'
 import { createWritingSound } from './writingSound'
@@ -176,7 +177,7 @@ function Typewriter({ lines, button, sound, onNext }) {
 
 function WrittenLetter({ onNext, sound }) {
   const [done, setDone] = useState(false)
-  const lines = [`Hi ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`].map((text) => ({ text }))
+  const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`].map((text) => ({ text }))
   return (
     <>
       <Writing lines={lines} sound={sound} className="unfold" onDone={() => setDone(true)} />
@@ -277,20 +278,23 @@ function Reveal({ children }) {
   return <div ref={ref}><div className={`reveal ${seen ? 'in' : ''}`}>{children}</div></div>
 }
 
-// A polaroid on a string: swings in and develops into colour when scrolled to.
-// It only resets after leaving the screen completely, so it never turns pale while she is looking.
+// A polaroid on a string: fades in with a little swing and hearts, fades out near the screen edge
 function Hanging({ children }) {
   const ref = useRef(null)
   const [seen, setSeen] = useState(false)
   React.useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.3) setSeen(true)
-      else if (!e.isIntersecting) setSeen(false)
-    }, { threshold: [0, 0.3] })
+    const watch = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.15),
+      { threshold: [0, 0.15], rootMargin: '-6% 0px -6% 0px' })
     watch.observe(ref.current)
     return () => watch.disconnect()
   }, [])
-  return <div ref={ref} className={`hang ${seen ? 'in' : ''}`}><div className="swing">{children}</div></div>
+  return (
+    <div ref={ref} className={`hang ${seen ? 'in' : ''}`}>
+      <span className="pin" aria-hidden="true">♥</span>
+      <div className="swing">{children}</div>
+      {[1, 2, 3, 4].map((i) => <span key={i} className={`pop-heart h${i}`} aria-hidden="true">♥</span>)}
+    </div>
+  )
 }
 
 function Photo({ src, caption }) {
@@ -305,16 +309,6 @@ function Photo({ src, caption }) {
           </div>}
       <figcaption className="font-hand text-2xl leading-tight text-center text-[#7A1F45] mt-2">{caption}</figcaption>
     </figure>
-  )
-}
-
-function Reason({ text, title, n }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <button onClick={() => setOpen(!open)} aria-expanded={open}
-      className={`flex min-h-[7rem] items-center justify-center rounded-2xl p-3 text-center lift transition last:odd:col-span-2 ${open ? 'bg-white text-[#7A1F45] font-hand text-xl leading-tight' : 'gloss text-white text-lg'}`}>
-      {open ? text : title || `Reason ${n}`}
-    </button>
   )
 }
 
@@ -416,7 +410,7 @@ function App() {
       </>}
       {part === 1 && <>
       <section><Title>Why I love you</Title>
-        <div className="grid grid-cols-2 gap-3">{c.reasons.map((r, i) => <Reason key={r.text} text={r.text} title={r.title} n={i + 1} />)}</div>
+        <ReasonJar reasons={c.reasons} />
       </section>
         {next(2, 'Our memories')}
       </>}
