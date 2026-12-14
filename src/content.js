@@ -24,11 +24,35 @@ export default {
     { src: '/photos/10.jpg', caption: 'More of these with you' },
   ],
 
-  // CHANGE: your real dates and moments
+  // Our story: each one shows as a letter. CHANGE: date, title and paragraphs
   timeline: [
-    { date: 'The beginning', text: 'You came into my life, and it got brighter.' },
-    { date: 'Along the way', text: 'You stayed with me, even on the hard days.' },
-    { date: 'Today', text: 'I am still choosing you, one step at a time.' },
+    {
+      label: "The beginning",
+      date: "First year, NSTP",
+      paragraphs: [
+        "We were in first year that time, taking our subject in NSTP, and I was the monitor of our section. At dahil Sabado yon, nakakatamad talaga pumasok.",
+        "There was a time nagchat ka sakin, nagpapaattendance ka kahit wala ka naman. Syempre I have a principle, a student leader at the same time, and I want to be fair for all, kaya sinabi ko ayaw ko. End of conversation.",
+        "Ilang beses ganon, nagpapaattendance kahit wala ka naman, kaya medyo naiinis na ako that time. Pero pinagsasawalang bahala ko nalang yon and just focus being the monitor of our class.",
+        "But then there was a time, it was on our NSTP class practicing for RAATI. He was walking papunta sa assigned bench ng class namin. Malayo pa siya non at maraming tao talaga, but not to sound cringe, everything went slowmo. Like for reall, tinitigan ko siya, buti nalang hindi niya napansin.",
+        "Pero nung time na yon alam ko na I have a litte crush on him, parang crush at first sight. Kasi wala naman akong pake talaga sa kanya non, since man hater at very complicated immature hooman pa ko dati.",
+        "Sabi ko 1 day crush ko lang to, wala kong time sa lalaki ngayon. Pero umabot ng weeks, so para maka move on nag confess ako, and he rejected me not once but twice, bro-",
+      ],
+    },
+    {
+      label: "Along the way",
+      date: "September 17, 2025",
+      title: "Where It All Started ❤️",
+      paragraphs: [
+        "Love, naaalala mo pa ba ang araw na ito? HAHAHAHA.",
+        "Nagsimula lang naman sa simpleng aya mong mag-movie marathon. Ako naman, nasa bahay na, habang ikaw ayaw mo pang umuwi. Hanggang sa bigla kang nagtanong kung gusto ko ng inasal. Sabi ko, next time na lang, pero ikaw, naka-order ka na raw at balak mo pang dalhin dito.",
+        "Paulit-ulit kitang sinabihang huwag na, kasi iniisip ko rin kung paano ka uuwi pagkatapos. Pero ikaw talaga, kapag may naisip kang gawin, mahirap ka nang pigilan. HAHAHAHA.",
+        "Ang mas nakakatawa pa, hindi mo naman kabisado ang daan papunta rito. Nagtatanong ka pa kung saan bababa at kung anong tindahan ang landmark. At ending, naligaw ka pa! Sorry, love, pero hanggang ngayon nakakatawa pa rin isipin. 😭",
+        "Pero sa kabila ng lahat, nakarating ka rin. At kahit simpleng pagdadala lang ng inasal ang pakay mo, para sa akin, higit pa roon ang ibig sabihin ng araw na iyon.",
+        "Hindi mo kailangang gumawa ng malaking bagay para maging espesyal ang isang araw. Minsan, sapat na ang kusang pagpunta, ang oras na inilaan, at ang effort na ginagawa kahit hindi naman kailangan.",
+        "At siyempre, hindi rin mawawala ang pa-free cuddle mo. HAHAHAHA.",
+        "Kung tutuusin, isang ordinaryong araw lang naman iyon. Pero ngayon, isa na siya sa mga alaala kong ayokong makalimutan. I'm glad you made that little effort to see me, love. And I'm even happier that our story has more beautiful memories after that day. ❤️",
+      ],
+    },
   ],
 
   // Cards she taps to flip. CHANGE the reasons
@@ -60,7 +84,7 @@ export default {
   // Set on: false to skip it. CHANGE the date and any wording you like
   challenge: {
     on: true,
-    date: { month: 9, day: 17, year: 25 }, // CHANGE: your special date (year = last 2 digits)
+    date: { month: 9, day: 16, year: 25 }, // CHANGE: your special date (year = last 2 digits)
     dodges: 4, // how many times the box runs away before it gets tired
 
     runTitle: 'A little gift is hiding from you.',
