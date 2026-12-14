@@ -222,7 +222,7 @@ function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : []
       ) : (
         <div className={state === 'folding' ? 'fold' : 'unfold'}>
           <Writing lines={lines} sound={sound} className="story-letter" />
-          <button onClick={foldIt} className="gloss mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
+          <button onClick={foldIt} className="gloss-alt mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
         </div>
       )}
     </div>
@@ -393,12 +393,23 @@ function App() {
 
   const hello = <Typewriter {...c.hello} sound={typeSound} onNext={() => setStep('flowers')} />
 
+  // Small restart button: wipes the saved progress and starts from the very beginning. Needs two taps so it is never pressed by accident
+  const [sure, setSure] = useState(false)
+  const restart = () => {
+    if (!sure) { setSure(true); setTimeout(() => setSure(false), 3000); return }
+    try { Object.keys(localStorage).filter((k) => k.startsWith('gift:')).forEach((k) => localStorage.removeItem(k)) } catch {}
+    window.location.reload()
+  }
+
   const flowers = (
     <main className="screen one flex flex-col items-center justify-center gap-4 text-center">
       <div className="bloom w-[min(100%,52dvh)]"><FlowerBouquet /></div>
       {/* CHANGE: bouquet message and button text */}
       <h2 className="text-3xl font-semibold">These are for you</h2>
       <button onClick={() => { setStep('letter'); openSong(c.song) }} className="gloss min-h-[3rem] rounded-full px-8 text-white">See your surprise</button>
+      <button onClick={restart} className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 h-9 -translate-x-1/2 rounded-full border border-[#7A1F45]/25 bg-white/50 px-4 text-sm text-[#7A1F45]/70">
+        {sure ? 'Tap again to restart' : 'Restart'}
+      </button>
     </main>
   )
 
