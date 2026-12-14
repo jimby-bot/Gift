@@ -178,7 +178,7 @@ function WrittenLetter({ onNext, sound }) {
 
 // Envelope she taps to open. Letter text is in content.js
 // Each story starts as a sealed envelope: tap to open, then fold it back
-function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : [], song, onOpenSong, onCloseSong }) {
+function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : [], song, onOpenSong, onCloseSong, onOpen }) {
   const [state, setState] = useState('closed') // closed -> opening -> open -> folding
   const box = useRef(null)
   const timer = useRef(null)
@@ -195,6 +195,7 @@ function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : []
     if (!sound.current && !calm) sound.current = createWritingSound() // made on her tap so the browser allows sound
     sound.current?.resume()
     if (song && state === 'closed') onOpenSong(song) // this letter's own song
+    if (state === 'closed') onOpen?.(label) // counts as read, so the next button can show up
     go('closed', 'opening', 'open', 1300)
   }
   const foldIt = () => {
@@ -223,7 +224,7 @@ function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : []
       ) : (
         <div className={state === 'folding' ? 'fold' : 'unfold'}>
           <Writing lines={lines} sound={sound} className="story-letter" />
-          <button onClick={foldIt} className="gloss-alt mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
+          <button onClick={foldIt} className="gloss mx-auto mt-4 block min-h-[2.75rem] rounded-full px-6 text-white">Fold it back</button>
         </div>
       )}
     </div>
@@ -271,7 +272,7 @@ function Reason({ text, title, n }) {
   return (
     <button onClick={() => setOpen(!open)} aria-expanded={open}
       className={`flex min-h-[7rem] items-center justify-center rounded-2xl p-3 text-center lift transition last:odd:col-span-2 ${open ? 'bg-white text-[#7A1F45] font-hand text-xl leading-tight' : 'gloss text-white text-lg'}`}>
-      {open ? text : `${title || `Reason ${n}`} ♥`}
+      {open ? text : title || `Reason ${n}`}
     </button>
   )
 }
@@ -287,6 +288,8 @@ function App() {
   const [unlocked, setUnlocked] = useSaved('unlocked', !c.challenge?.on) // challenge first, then the box
   const [step, setStep] = useSaved('step', 'flowers') // flowers -> letter -> rest
   const [part, setPart] = useSaved('part', 0) // 0 story, 1 reasons, 2 memories
+  const [read, setRead] = useSaved('read', []) // story letters she has opened
+  const allRead = c.timeline.every((t) => read.includes(t.label))
   const audio = useRef(null)
   const typeSound = useRef(null)
 
@@ -350,7 +353,7 @@ function App() {
   // Three screens, each with its own music
   const songs = [c.song, c.reasonsSong || c.song, c.memoriesSong || c.song]
   const goTo = (i) => { setPart(i); openSong(songs[i]); window.scrollTo(0, 0) }
-  const next = (i, label) => <button onClick={() => goTo(i)} className="gloss mx-auto block min-h-[3rem] rounded-full px-8 text-white">{label}</button>
+  const next = (i, label, hidden) => <button onClick={() => goTo(i)} className={`gloss-alt mx-auto block min-h-[3rem] rounded-full px-8 text-white transition-opacity duration-700 ${hidden ? 'invisible opacity-0' : ''}`}>{label}</button>
 
   const page = (
     <main key={part} className={`pop screen flex flex-col ${part === 0 ? 'gap-3 !pt-4 !pb-[4.5rem]' : 'gap-8 !pb-28'}`}>
@@ -363,12 +366,12 @@ function App() {
           {c.timeline.map((t) => (
             <div key={t.date}>
               <h3 className="mb-1 text-center text-lg font-semibold leading-tight text-[#C2255C]">{t.label}</h3>
-              <StoryLetter {...t} onOpenSong={openSong} onCloseSong={closeSong} />
+              <StoryLetter {...t} onOpenSong={openSong} onCloseSong={closeSong} onOpen={(l) => setRead((r) => (r.includes(l) ? r : [...r, l]))} />
             </div>
           ))}
         </div>
       </section>
-        {next(1, 'Why I love you')}
+        {next(1, 'Why I love you', !allRead)}
       </>}
       {part === 1 && <>
       <section><Title>Why I love you</Title>
