@@ -60,7 +60,7 @@ export default {
   // Set on: false to skip it. CHANGE the date and any wording you like
   challenge: {
     on: true,
-    date: { month: 9, day: 16, year: 25 }, // CHANGE: your special date (year = last 2 digits)
+    date: { month: 9, day: 17, year: 25 }, // CHANGE: your special date (year = last 2 digits)
     dodges: 4, // how many times the box runs away before it gets tired
 
     runTitle: 'A little gift is hiding from you.',
