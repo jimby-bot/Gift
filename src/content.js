@@ -22,7 +22,7 @@ export default {
     tapHint: 'Tap to begin',
   },
 
-  // Photos: put 1.jpg to 10.jpg in public/photos/
+  // Photos: put 1.jpg to 16.jpg in public/photos/
   // CHANGE the captions. Keep one line per photo: delete lines you don't need
   photos: [
     { src: '/photos/1.jpg', caption: 'The smile I never get tired of' },
@@ -35,6 +35,12 @@ export default {
     { src: '/photos/8.jpg', caption: 'My favorite person' },
     { src: '/photos/9.jpg', caption: 'Still my favorite view' },
     { src: '/photos/10.jpg', caption: 'More of these with you' },
+    { src: '/photos/11.jpg', caption: 'My happy place is next to you' },
+    { src: '/photos/12.jpg', caption: 'That laugh of yours' },
+    { src: '/photos/13.jpg', caption: 'A day worth remembering' },
+    { src: '/photos/14.jpg', caption: 'You and me, always' },
+    { src: '/photos/15.jpg', caption: 'I still smile at this one' },
+    { src: '/photos/16.jpg', caption: 'Many more memories to make' },
   ],
 
   // Our story: each one shows as a letter. CHANGE: date, title and paragraphs

@@ -264,14 +264,26 @@ function LoveLetter({ onNext }) {
   )
 }
 
+// Fades and rises into place when scrolled to, fades softly again when it leaves
+function Reveal({ children }) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(false)
+  React.useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 })
+    watch.observe(ref.current)
+    return () => watch.disconnect()
+  }, [])
+  return <div ref={ref}><div className={`reveal ${seen ? 'in' : ''}`}>{children}</div></div>
+}
+
 function Photo({ src, caption }) {
   const [missing, setMissing] = useState(false)
   return (
-    <figure className="rounded-xl bg-white p-2 lift last:odd:col-span-2 last:odd:w-1/2 last:odd:justify-self-center">
+    <figure className="rounded-xl bg-white p-3 lift">
       {missing
         ? <div className="aspect-square grid place-items-center rounded-lg bg-pink-100 text-xs text-[#7A1F45] break-all p-2 text-center">Add {src}</div>
-        : <img src={src} alt={caption} onError={() => setMissing(true)} className="aspect-square w-full rounded-lg object-cover" />}
-      <figcaption className="font-hand text-lg leading-tight text-center text-[#7A1F45] mt-2">{caption}</figcaption>
+        : <img src={src} alt={caption} loading="lazy" decoding="async" onError={() => setMissing(true)} className="aspect-square w-full rounded-lg object-cover" />}
+      <figcaption className="font-hand text-2xl leading-tight text-center text-[#7A1F45] mt-2">{caption}</figcaption>
     </figure>
   )
 }
@@ -390,9 +402,9 @@ function App() {
       </>}
       {part === 2 && <>
       <section><Title>Our memories</Title>
-        <div className="grid grid-cols-2 gap-3">{c.photos.map((p) => <Photo key={p.src} {...p} />)}</div>
+        <div className="space-y-6">{c.photos.map((p) => <Reveal key={p.src}><Photo {...p} /></Reveal>)}</div>
       </section>
-      {c.lastSurprise && <div className="flex flex-col items-center gap-4 text-center"><Bouquet /><p className="text-xl">{c.lastSurprise}</p></div>}
+      {c.lastSurprise && <Reveal><div className="flex flex-col items-center gap-4 text-center"><Bouquet /><p className="text-xl">{c.lastSurprise}</p></div></Reveal>}
       </>}
     </main>
   )

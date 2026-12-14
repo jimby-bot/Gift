@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import c from './content'
 import GiftBox from './GiftBox'
 import { useSaved } from './progress'
@@ -33,6 +33,53 @@ const Key = () => (
 const SPOTS = [[5, 8], [22, 36], [38, 6], [55, 34], [72, 8], [86, 36], [7, 62], [24, 68], [41, 58], [57, 68], [73, 60], [87, 70]]
 const RANGES = { month: [1, 12], day: [1, 31], year: [0, 99] }
 const LABELS = { month: 'Month', day: 'Day', year: 'Year' }
+
+// Cylinder wheel for the date lock: scroll it, the middle number is the chosen one
+const ROW = 40 // height of one number, same as .wheel-num in index.css
+function Wheel({ label, lo, hi, value, onChange }) {
+  const box = useRef(null)
+  const current = useRef(value)
+  const raf = useRef(0)
+
+  // Curves the numbers around the cylinder (only transform and opacity, so it stays smooth)
+  const paint = () => {
+    const p = box.current.scrollTop / ROW
+    Array.from(box.current.children).forEach((el, i) => {
+      const k = i - p, a = Math.min(Math.abs(k), 2)
+      el.style.opacity = Math.max(0, 1 - a * 0.6)
+      el.style.transform = `perspective(220px) translateY(${-k * a * 3}px) rotateX(${-Math.max(-2, Math.min(2, k)) * 42}deg) scale(${a < 1 ? 1.45 - a * 0.65 : 0.8})`
+    })
+  }
+  useLayoutEffect(() => {
+    box.current.scrollTop = (value - lo) * ROW
+    paint()
+    return () => cancelAnimationFrame(raf.current)
+  }, [])
+
+  const onScroll = () => {
+    cancelAnimationFrame(raf.current)
+    raf.current = requestAnimationFrame(() => {
+      paint()
+      const v = Math.max(lo, Math.min(hi, lo + Math.round(box.current.scrollTop / ROW)))
+      if (v !== current.current) { // a new number reached the middle: tick
+        onChange(v, v > current.current ? 1 : -1)
+        current.current = v
+      }
+    })
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div ref={box} className="wheel" tabIndex={0} role="spinbutton" aria-label={label} aria-valuenow={value} aria-valuemin={lo} aria-valuemax={hi}
+        onScroll={onScroll} onPointerDown={unlockSfx} onTouchStart={unlockSfx}>
+        {Array.from({ length: hi - lo + 1 }, (_, i) => (
+          <div key={i} className="wheel-num" aria-hidden="true" onClick={() => box.current.scrollTo({ top: i * ROW, behavior: 'smooth' })}>{pad(lo + i)}</div>
+        ))}
+      </div>
+      <small className="text-xs">{label}</small>
+    </div>
+  )
+}
 
 export default function Challenge({ onReady }) {
   const [step, setStep] = useSaved('challenge', 'run') // run -> key -> code -> fake
@@ -112,16 +159,10 @@ export default function Challenge({ onReady }) {
   }
 
   // 3) Enter the special date
-  const bump = (k, dir) => {
+  const turn = (k, v, dir) => {
     sfx.tick(dir)
     setError('')
-    setDial((d) => {
-      const [lo, hi] = RANGES[k]
-      let v = d[k] + dir
-      if (v > hi) v = lo
-      if (v < lo) v = hi
-      return { ...d, [k]: v }
-    })
+    setDial((d) => ({ ...d, [k]: v }))
   }
   const tryCode = () => {
     if (busy.current) return
@@ -203,12 +244,7 @@ export default function Challenge({ onReady }) {
           {words}
           <div className="flex gap-3">
             {['month', 'day', 'year'].map((k) => (
-              <div key={k} className="flex flex-col items-center gap-1">
-                <button aria-label={`${LABELS[k]} up`} onClick={() => bump(k, 1)} className="lift h-8 w-14 rounded-lg bg-white text-sm">▲</button>
-                <div className="lift grid h-12 w-14 place-items-center rounded-lg bg-white text-2xl font-semibold">{pad(dial[k])}</div>
-                <button aria-label={`${LABELS[k]} down`} onClick={() => bump(k, -1)} className="lift h-8 w-14 rounded-lg bg-white text-sm">▼</button>
-                <small className="text-xs">{LABELS[k]}</small>
-              </div>
+              <Wheel key={k} label={LABELS[k]} lo={RANGES[k][0]} hi={RANGES[k][1]} value={dial[k]} onChange={(v, dir) => turn(k, v, dir)} />
             ))}
           </div>
           <p className="min-h-[1.25rem] text-sm text-[#A32D2D]" role="alert">{error}</p>
