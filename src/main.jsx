@@ -63,6 +63,7 @@ function Writing({ lines, sound, className, onDone }) {
   }, [done])
 
   React.useEffect(() => { if (done) { sound.current?.stop(); onDone?.() } }, [done])
+  React.useEffect(() => () => sound.current?.stop(), []) // letter folded or closed before it finished: silence the pencil
 
   React.useEffect(() => { // keep the pencil in view on small phones
     const box = card.current, tip = pencil.current

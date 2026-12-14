@@ -30,10 +30,13 @@ export function createWritingSound() {
   gain.connect(ctx.destination)
   noise.start()
 
+  let silenced = false // after stop(), late strokes must not wake the sound up again (that was the buzzing)
+
   return {
-    resume: () => ctx.resume().catch(() => {}),
+    resume: () => { silenced = false; return ctx.resume().catch(() => {}) },
     // One small scratch per letter, so the sound follows the pencil
     stroke(char) {
+      if (silenced) return
       const t = ctx.currentTime
       const soft = char === ' ' ? 0.25 : 1
       const peak = VOLUME * soft * (0.7 + Math.random() * 0.6)
@@ -43,6 +46,7 @@ export function createWritingSound() {
       gain.gain.setTargetAtTime(peak * 0.2, t + 0.016, 0.02)
     },
     stop() {
+      silenced = true
       const t = ctx.currentTime
       gain.gain.cancelScheduledValues(t)
       gain.gain.setTargetAtTime(0, t, 0.05)
