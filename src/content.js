@@ -74,12 +74,13 @@ export default {
   ],
 
   // Cards she taps to flip. CHANGE the reasons
+  // title = what is written on the front of the card, text = the reason on the back
   reasons: [
-    'You listen to me, even when I talk too much.',
-    'You believe in me when I doubt myself.',
-    'Your laugh can fix my whole day.',
-    'You are patient with me.',
-    'With you, I feel at home.',
+    { title: 'Your patience', text: 'Matiyaga ka sakin, kahit minsan mahirap akong mahalin, hindi ka sumusuko.' },
+    { title: 'You never gave up', text: 'Hindi ka sumuko sakin noon, kaya ngayon ako na ang pinakamasuwerteng lalaki.' },
+    { title: 'Your caring heart', text: 'Napaka-caring mo, kaya pakiramdam ko safe ako lagi kapag kasama ka.' },
+    { title: 'How you take care of me', text: 'Maalaga ka, love, kahit pagod ka ikaw pa rin ang unang nag-aasikaso sakin.' },
+    { title: 'Your beauty', text: 'Ang ganda mo, love, inside and out, hindi ako nagsasawang tumitig sayo.' },
   ],
 
   // CHANGE: your letter. Each line in quotes is one paragraph

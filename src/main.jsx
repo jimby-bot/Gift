@@ -266,12 +266,12 @@ function Photo({ src, caption }) {
   )
 }
 
-function Reason({ text, n }) {
+function Reason({ text, title, n }) {
   const [open, setOpen] = useState(false)
   return (
     <button onClick={() => setOpen(!open)} aria-expanded={open}
       className={`flex min-h-[7rem] items-center justify-center rounded-2xl p-3 text-center lift transition last:odd:col-span-2 ${open ? 'bg-white text-[#7A1F45] font-hand text-xl leading-tight' : 'gloss text-white text-lg'}`}>
-      {open ? text : `Reason ${n} ♥`}
+      {open ? text : `${title || `Reason ${n}`} ♥`}
     </button>
   )
 }
@@ -372,7 +372,7 @@ function App() {
       </>}
       {part === 1 && <>
       <section><Title>Why I love you</Title>
-        <div className="grid grid-cols-2 gap-3">{c.reasons.map((r, i) => <Reason key={r} text={r} n={i + 1} />)}</div>
+        <div className="grid grid-cols-2 gap-3">{c.reasons.map((r, i) => <Reason key={r.text} text={r.text} title={r.title} n={i + 1} />)}</div>
       </section>
         {next(2, 'Our memories')}
       </>}
