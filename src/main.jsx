@@ -1,3 +1,4 @@
+import './hearts.js'
 import React, { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import c from './content'
