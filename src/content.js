@@ -29,6 +29,7 @@ export default {
     {
       label: "The beginning",
       date: "First year, NSTP",
+      song: "/song2.mp3",
       paragraphs: [
         "We were in first year that time, taking our subject in NSTP, and I was the monitor of our section. At dahil Sabado yon, nakakatamad talaga pumasok.",
         "There was a time nagchat ka sakin, nagpapaattendance ka kahit wala ka naman. Syempre I have a principle, a student leader at the same time, and I want to be fair for all, kaya sinabi ko ayaw ko. End of conversation.",
@@ -44,6 +45,7 @@ export default {
     {
       label: "Along the way",
       date: "September 17, 2025",
+      song: "/song3.mp3",
       title: "Where It All Started ❤️",
       paragraphs: [
         "Love, naaalala mo pa ba ang araw na ito? HAHAHAHA.",
@@ -122,6 +124,8 @@ export default {
     fakeBackHint: 'Tap the box once more. This time, for real.',
   },
 
-  // Optional music: put song.mp3 in public/
-  song: '/song.mp3',
+  // Music: put your .mp3 files in public/
+  // song1 is the main song (it also plays for the Dear letter)
+  // Each story letter has its own song in the timeline above
+  song: '/song1.mp3',
 }

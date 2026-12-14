@@ -108,7 +108,7 @@ function WrittenLetter({ onNext, sound }) {
 
 // Envelope she taps to open. Letter text is in content.js
 // Each story starts as a sealed envelope: tap to open, then fold it back
-function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : [] }) {
+function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : [], song, onOpenSong, onCloseSong }) {
   const [state, setState] = useState('closed') // closed -> opening -> open -> folding
   const box = useRef(null)
   const timer = useRef(null)
@@ -124,10 +124,12 @@ function StoryLetter({ label, date, title, text, paragraphs = text ? [text] : []
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!sound.current && !calm) sound.current = createWritingSound() // made on her tap so the browser allows sound
     sound.current?.resume()
+    if (song && state === 'closed') onOpenSong(song) // this letter's own song
     go('closed', 'opening', 'open', 1300)
   }
   const foldIt = () => {
     sound.current?.stop()
+    if (song) onCloseSong(song)
     go('open', 'folding', 'closed', 500)
   }
   const go = (from, during, to, ms) => {
@@ -215,6 +217,30 @@ function App() {
   const audio = useRef(null)
 
   const play = () => audio.current.play().catch(() => setPlaying(false))
+  // One music player: a letter swaps in its own song, folding it brings song1 back
+  const mainTime = useRef(0)
+  const loadSong = (src) => {
+    const a = audio.current
+    const now = a.getAttribute('src')
+    if (now === src) return
+    if (now === c.song) mainTime.current = a.currentTime // remember where song1 stopped
+    a.src = src
+    if (src === c.song) a.currentTime = mainTime.current
+  }
+  const openSong = (src) => { loadSong(src); play() }
+  const closeSong = (src) => {
+    const a = audio.current
+    if (a.getAttribute('src') !== src) return // another letter's song is playing
+    const wasPlaying = !a.paused
+    loadSong(c.song)
+    if (wasPlaying) play()
+  }
+  // A letter song that is missing falls back to song1
+  const songError = () => {
+    if (audio.current.getAttribute('src') === c.song) setNoSong(true)
+    else openSong(c.song)
+  }
+
   // After a refresh, browsers block autoplay, so the music comes back on her first tap
   React.useEffect(() => {
     if (!bloom) return
@@ -252,7 +278,7 @@ function App() {
           {c.timeline.map((t) => (
             <div key={t.date}>
               <h3 className="mb-2 text-center text-lg font-semibold text-[#C2255C]">{t.label}</h3>
-              <StoryLetter {...t} />
+              <StoryLetter {...t} onOpenSong={openSong} onCloseSong={closeSong} />
             </div>
           ))}
         </div>
@@ -284,7 +310,7 @@ function App() {
 
   return (
     <>
-      <audio ref={audio} src={c.song} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setNoSong(true)} />
+      <audio ref={audio} src={c.song} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={songError} />
       <svg width="0" height="0" className="absolute"><radialGradient id="shine" cx=".3" cy=".25" r=".9">
         <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5c0028" stopOpacity=".35" />
       </radialGradient></svg>
