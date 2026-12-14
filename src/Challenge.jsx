@@ -42,7 +42,6 @@ export default function Challenge({ onReady }) {
   const [found, setFound] = useState(false)
   const [keySpot] = useState(() => Math.floor(Math.random() * SPOTS.length))
   const [dropped, setDropped] = useState(false)
-  const [showHint, setShowHint] = useState(false)
   const [dial, setDial] = useState({ month: 1, day: 1, year: 20 })
   const [error, setError] = useState('')
   const [misses, setMisses] = useState(0)
@@ -83,7 +82,6 @@ export default function Challenge({ onReady }) {
     taps.current += 1
     if (i === keySpot) {
       setDropped(true)
-      setShowHint(false)
       say(t.dropTitle, t.dropHint)
     } else {
       setSeen((s) => ({ ...s, [i]: true }))
@@ -170,14 +168,11 @@ export default function Challenge({ onReady }) {
           <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl border border-dashed border-[#D4537E]/50">
             {SPOTS.map(([x, y], i) => (
               <button key={i} aria-label="Heart" onClick={() => tapSpot(i)}
-                className={`absolute p-1 ${showHint && i === keySpot ? 'wiggle' : ''}`} style={{ left: `${x}%`, top: `${y}%` }}>
+                className="absolute p-1" style={{ left: `${x}%`, top: `${y}%` }}>
                 <Heart dim={seen[i] || (dropped && i === keySpot)} />
               </button>
             ))}
           </div>
-          {taps.current >= 5 && !dropped && (
-            <button onClick={() => { setShowHint(true); say(undefined, t.keyExtraHint) }} className="gloss min-h-[2.75rem] rounded-full px-6 text-white">{t.hintButton}</button>
-          )}
           {dropped && !found && (
             <button aria-label="Pick up the key" onClick={pickKey} className="drop-key fixed z-10 w-32 p-1">
               <Key />
@@ -201,10 +196,8 @@ export default function Challenge({ onReady }) {
             ))}
           </div>
           <p className="min-h-[1.25rem] text-sm text-[#A32D2D]" role="alert">{error}</p>
-          {showHint && <p className="font-hand text-xl">{t.dateHint}</p>}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button onClick={tryCode} className="gloss min-h-[3rem] rounded-full px-7 text-white">{t.unlockButton}</button>
-            {misses >= 2 && !showHint && <button onClick={() => setShowHint(true)} className="lift min-h-[3rem] rounded-full bg-white px-6">{t.hintButton}</button>}
           </div>
         </>
       )}
