@@ -128,4 +128,6 @@ export default {
   // song1 is the main song (it also plays for the Dear letter)
   // Each story letter has its own song in the timeline above
   song: '/song1.mp3',
+  reasonsSong: '/song4.mp3',   // "Why I love you" screen
+  memoriesSong: '/song5.mp3',  // "Our memories" screen
 }

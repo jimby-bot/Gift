@@ -214,6 +214,7 @@ function App() {
   const [bloom, setBloom] = useSaved('bloom', false)
   const [unlocked, setUnlocked] = useSaved('unlocked', !c.challenge?.on) // challenge first, then the box
   const [step, setStep] = useSaved('step', 'flowers') // flowers -> letter -> rest
+  const [part, setPart] = useSaved('part', 0) // 0 story, 1 reasons, 2 memories
   const audio = useRef(null)
 
   const play = () => audio.current.play().catch(() => setPlaying(false))
@@ -244,6 +245,8 @@ function App() {
   // After a refresh, browsers block autoplay, so the music comes back on her first tap
   React.useEffect(() => {
     if (!bloom) return
+    const own = [c.song, c.reasonsSong, c.memoriesSong][part]
+    if (open && own) loadSong(own) // refreshed on a screen: cue that screen's song
     const resume = (e) => { if (!e.target.closest('[data-music]')) play() }
     window.addEventListener('click', resume, { once: true })
     return () => window.removeEventListener('click', resume)
@@ -268,11 +271,17 @@ function App() {
     </main>
   )
 
+  // Three screens, each with its own music
+  const songs = [c.song, c.reasonsSong || c.song, c.memoriesSong || c.song]
+  const goTo = (i) => { setPart(i); openSong(songs[i]); window.scrollTo(0, 0) }
+  const next = (i, label) => <button onClick={() => goTo(i)} className="gloss mx-auto block min-h-[3rem] rounded-full px-8 text-white">{label}</button>
+
   const page = (
-    <main className="pop screen space-y-12 !pb-28">
+    <main key={part} className="pop screen flex flex-col gap-8 !pb-28">
       <header className="flex flex-col items-center gap-4 text-center">
         <Bouquet />
       </header>
+      {part === 0 && <>
       <section><Title>Our story</Title>
         <div className="space-y-8">
           {c.timeline.map((t) => (
@@ -283,15 +292,28 @@ function App() {
           ))}
         </div>
       </section>
+        {next(1, 'Why I love you')}
+      </>}
+      {part === 1 && <>
       <section><Title>Why I love you</Title>
         <div className="grid grid-cols-2 gap-3">{c.reasons.map((r, i) => <Reason key={r} text={r} n={i + 1} />)}</div>
       </section>
+        {next(2, 'Our memories')}
+      </>}
+      {part === 2 && <>
       <section><Title>Our memories</Title>
         <div className="grid grid-cols-2 gap-3">{c.photos.map((p) => <Photo key={p.src} {...p} />)}</div>
       </section>
       {c.lastSurprise && <div className="flex flex-col items-center gap-4 text-center"><Bouquet /><p className="text-xl">{c.lastSurprise}</p></div>}
+      </>}
     </main>
   )
+
+  // Back to the previous page (not into the locked challenge)
+  const previous = !unlocked || !bloom ? null
+    : open ? () => { if (part > 0) goTo(part - 1); else { setOpen(false); window.scrollTo(0, 0) } }
+    : step === 'letter' ? () => setStep('flowers')
+    : null
 
   const flowers = (
     <main className="screen one flex flex-col items-center justify-center gap-4 text-center">
@@ -315,6 +337,11 @@ function App() {
         <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5c0028" stopOpacity=".35" />
       </radialGradient></svg>
       {!unlocked ? <Challenge onReady={() => setUnlocked(true)} /> : open ? page : !bloom ? intro : step === 'letter' ? letterScreen : flowers}
+      {previous && (
+        <button onClick={previous} className="lift fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-10 h-12 rounded-full bg-white px-5">
+          Back
+        </button>
+      )}
       {bloom && !noSong && (
         <button data-music onClick={() => (playing ? audio.current.pause() : play())} aria-label={playing ? 'Pause music' : 'Play music'}
           className="gloss fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 h-12 w-12 rounded-full text-white">
