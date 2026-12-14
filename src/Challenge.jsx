@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import c from './content'
 import GiftBox from './GiftBox'
 import { useSaved } from './progress'
+import { sfx, unlockSfx } from './challengeSound'
 
 // All texts and the secret date are in content.js (challenge block)
 const t = c.challenge
@@ -57,6 +58,13 @@ export default function Challenge({ onReady }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const say = (a, b) => { if (a !== undefined) setTitle(a); if (b !== undefined) setHint(b) }
 
+  // The sounds wake up on her first tap (needed after a refresh, and on phones)
+  useEffect(() => {
+    window.addEventListener('click', unlockSfx, { once: true })
+    window.addEventListener('touchend', unlockSfx, { once: true })
+    return () => { window.removeEventListener('click', unlockSfx); window.removeEventListener('touchend', unlockSfx) }
+  }, [])
+
   // Refreshed during the fake-out: go straight to the real box
   useEffect(() => { if (step === 'fake') onReady() }, [])
 
@@ -76,15 +84,17 @@ export default function Challenge({ onReady }) {
   }
   const attempt = () => {
     if (step !== 'run' || busy.current) return
-    if (count.current < t.dodges) dodge()
-    else caught()
+    if (count.current < t.dodges) { sfx.boxTap(); dodge() }
+    else { sfx.boxCaught(); caught() }
   }
 
   // 2) Tap hearts until the key drops, then tap the key to unlock
   const tapSpot = (i) => {
     if (step !== 'key' || found || dropped) return
     taps.current += 1
+    sfx.pop()
     if (i === keySpot) {
+      sfx.keyDrop()
       setDropped(true)
       say(t.dropTitle, t.dropHint)
     } else {
@@ -95,6 +105,7 @@ export default function Challenge({ onReady }) {
 
   const pickKey = () => {
     if (found) return
+    sfx.keyPick()
     setFound(true)
     say(t.foundTitle, t.foundHint)
     later(() => { setStep('code'); say(t.codeTitle, t.codeHint) }, 1200)
@@ -102,6 +113,7 @@ export default function Challenge({ onReady }) {
 
   // 3) Enter the special date
   const bump = (k, dir) => {
+    sfx.tick(dir)
     setError('')
     setDial((d) => {
       const [lo, hi] = RANGES[k]
@@ -127,7 +139,7 @@ export default function Challenge({ onReady }) {
     say(t.fakeOpening, '')
     later(() => setLid('crack'), 500)
     later(() => say(t.fakeEmpty, t.fakeEmptyHint), 1500)
-    later(() => { setLid('slam'); setShake((v) => v + 1) }, 2600)
+    later(() => { setLid('slam'); sfx.slam(); setShake((v) => v + 1) }, 2600)
     later(() => { setLid(''); say(t.fakeBack, t.fakeBackHint) }, 3300)
     later(onReady, 5600)
   }

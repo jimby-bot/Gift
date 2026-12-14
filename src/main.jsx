@@ -6,6 +6,7 @@ import FlowerBouquet from './FlowerBouquet'
 import Challenge from './Challenge'
 import { createWritingSound } from './writingSound'
 import { createTypewriterSound } from './typewriterSound'
+import { unlockSfx } from './challengeSound'
 import { useSaved } from './progress'
 import './index.css'
 
@@ -399,6 +400,7 @@ function App() {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!typeSound.current && !calm) typeSound.current = createTypewriterSound()
     typeSound.current?.resume()
+    unlockSfx() // the challenge sounds are allowed from this first tap
     play() // song0, it keeps playing until the bouquet
     setBegan(true)
   }
