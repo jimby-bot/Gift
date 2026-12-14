@@ -91,7 +91,7 @@ export default function Challenge({ onReady }) {
   const [found, setFound] = useState(false)
   const [keySpot] = useState(() => Math.floor(Math.random() * SPOTS.length))
   const [dropped, setDropped] = useState(false)
-  const [dial, setDial] = useState({ month: 1, day: 1, year: 20 })
+  const [dial, setDial] = useState({ month: 7, day: 19, year: 20 })
   const [error, setError] = useState('')
   const [misses, setMisses] = useState(0)
   const [shake, setShake] = useState(0)
