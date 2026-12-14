@@ -176,7 +176,7 @@ function Typewriter({ lines, button, sound, onNext }) {
 
 function WrittenLetter({ onNext, sound }) {
   const [done, setDone] = useState(false)
-  const lines = [`Dear ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`].map((text) => ({ text }))
+  const lines = [`Hi ${c.herName},`, ...c.letter, `${c.signOff}\n${c.yourName}`].map((text) => ({ text }))
   return (
     <>
       <Writing lines={lines} sound={sound} className="unfold" onDone={() => setDone(true)} />
